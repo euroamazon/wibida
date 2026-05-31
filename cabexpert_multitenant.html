@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CabExpert Platform v4 – Multi-Cabinet SaaS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0f1e36; --navy-mid:#1a2f4e; --navy-light:#243d60;
+  --gold:#c9a84c; --gold-light:#e8c97a;
+  --cream:#f7f4ee; --cream-dark:#ede8dd; --cream-mid:#f0ece4;
+  --text:#1a1a2e; --muted:#5e6e8a; --border:rgba(15,30,54,0.11);
+  --success:#2a9d6b; --warn:#e08b09; --danger:#c0392b; --info:#2475b0;
+  --white:#fff; --purple:#6e2f8a;
+  --shadow:0 2px 16px rgba(15,30,54,0.09);
+  --shadow-lg:0 8px 40px rgba(15,30,54,0.16);
+  --r:10px; --r-lg:14px; --sw:260px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+
+/* SUPER-ADMIN LOGIN */
+#screen-platform-login{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#06111f 0%,#0f1e36 50%,#1a2f4e 100%);}
+.platform-login-wrap{text-align:center;}
+.platform-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.25);border-radius:20px;padding:5px 14px;font-size:11px;color:var(--gold-light);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px;}
+.platform-brand{font-family:'DM Serif Display',serif;font-size:42px;color:#fff;margin-bottom:4px;}
+.platform-brand span{color:var(--gold);}
+.platform-tagline{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:36px;letter-spacing:.5px;}
+.platform-lcard{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-lg);padding:36px 40px;width:400px;max-width:95vw;text-align:left;}
+.plcard-title{font-size:13px;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:20px;}
+
+/* SUPER-ADMIN DASHBOARD */
+#screen-platform{display:none;min-height:100vh;}
+.platform-topbar{background:var(--navy);height:56px;display:flex;align-items:center;padding:0 28px;border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:200;}
+.ptb-brand{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;} .ptb-brand span{color:var(--gold);}
+.ptb-badge{background:rgba(201,168,76,.15);color:var(--gold-light);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-left:10px;}
+.ptb-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.ptb-user{font-size:12px;color:rgba(255,255,255,.5);}
+.ptb-logout{background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.6);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;}
+.platform-content{padding:32px;}
+.plat-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.plat-stat{background:var(--white);border-radius:var(--r-lg);padding:20px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.plat-stat::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:2px 0 0 2px;}
+.plat-stat.c1::before{background:var(--gold);} .plat-stat.c2::before{background:var(--success);} .plat-stat.c3::before{background:var(--info);} .plat-stat.c4::before{background:var(--warn);}
+.ps-val{font-family:'DM Serif Display',serif;font-size:32px;color:var(--navy);line-height:1;} .ps-lbl{font-size:11px;color:var(--muted);margin-top:3px;} .ps-ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:28px;opacity:.1;}
+.cabinets-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px;}
+.cabinet-card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--border);overflow:hidden;transition:box-shadow .18s,transform .18s;cursor:pointer;}
+.cabinet-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.cc-head{padding:18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.cc-logo{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;}
+.cc-name{font-weight:600;font-size:14px;color:var(--navy);line-height:1.3;} .cc-plan{font-size:11px;color:var(--muted);margin-top:2px;}
+.cc-body{padding:14px 18px;} .cc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
+.cc-stat{text-align:center;} .cc-stat-val{font-family:'DM Serif Display',serif;font-size:18px;color:var(--navy);} .cc-stat-lbl{font-size:10px;color:var(--muted);}
+.cc-foot{padding:12px 18px;background:var(--cream);display:flex;align-items:center;justify-content:space-between;}
+.cc-status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;}
+.cc-status-dot.on{background:var(--success);} .cc-status-dot.off{background:var(--muted);} .cc-status-dot.trial{background:var(--warn);}
+.cc-actions{display:flex;gap:6px;}
+.plan-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.plan-starter{background:rgba(36,117,176,.1);color:var(--info);} .plan-pro{background:rgba(201,168,76,.12);color:#7a5e10;} .plan-enterprise{background:rgba(15,30,54,.08);color:var(--navy);}
+
+/* TENANT LOGIN */
+#screen-tenant-login{display:none;}
+.tenant-login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+.tl-split{display:grid;grid-template-columns:1fr 440px;min-height:100vh;}
+.tl-left{padding:48px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+.tl-left-bg{position:absolute;inset:0;z-index:0;} .tl-left-content{position:relative;z-index:1;}
+.tl-right{background:var(--white);padding:48px 44px;display:flex;flex-direction:column;justify-content:center;}
+.tl-back{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.5);cursor:pointer;margin-bottom:32px;background:none;border:none;font-family:inherit;} .tl-back:hover{color:#fff;}
+.tenant-logo-big{font-family:'DM Serif Display',serif;font-size:36px;color:#fff;margin-bottom:8px;}
+.tenant-desc{font-size:14px;color:rgba(255,255,255,.5);max-width:340px;line-height:1.6;}
+.platform-credit{margin-top:auto;font-size:11px;color:rgba(255,255,255,.2);}
+.tl-right-title{font-family:'DM Serif Display',serif;font-size:24px;color:var(--navy);margin-bottom:4px;}
+.tl-right-sub{font-size:13px;color:var(--muted);margin-bottom:28px;}
+
+/* TENANT APP */
+#screen-tenant-app{display:none;} .shell{display:flex;min-height:100vh;}
+.sidebar{width:var(--sw);background:var(--navy);color:#fff;display:flex;flex-direction:column;position:fixed;height:100vh;z-index:200;overflow-y:auto;transition:width .25s;}
+.sb-head{padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07);}
+.sb-cabinet-name{font-size:11px;font-weight:600;color:rgba(255,255,255,.35);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;}
+.sb-brand{font-family:'DM Serif Display',serif;font-size:20px;color:#fff;} .sb-brand span{color:var(--gold);}
+.sb-year{display:inline-flex;align-items:center;gap:5px;margin-top:7px;background:rgba(255,255,255,.07);border-radius:5px;padding:3px 9px;font-size:11px;color:rgba(255,255,255,.6);cursor:pointer;} .sb-year:hover{background:rgba(255,255,255,.13);}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.ns{margin-bottom:14px;} .ns-title{font-size:9px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:1.8px;text-transform:uppercase;padding:0 8px 5px;}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,.6);font-size:12px;transition:all .14s;margin-bottom:1px;} .ni:hover{background:rgba(255,255,255,.07);color:#fff;} .ni.on{background:rgba(201,168,76,.16);color:var(--gold-light);font-weight:500;}
+.ni .icon{width:18px;text-align:center;font-size:13px;flex-shrink:0;} .ni .badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:8px;}
+.sb-foot{padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);}
+.uinfo{display:flex;align-items:center;gap:8px;} .uavatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--navy);flex-shrink:0;} .uname{font-size:12px;font-weight:500;color:#fff;} .urole{font-size:10px;color:rgba(255,255,255,.4);}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.ptitle{font-family:'DM Serif Display',serif;font-size:16px;color:var(--navy);}
+.sbox{display:flex;align-items:center;gap:7px;background:var(--cream);border:1.5px solid var(--border);border-radius:7px;padding:5px 11px;width:190px;} .sbox input{border:none;background:transparent;outline:none;font-family:inherit;font-size:12px;width:100%;}
+.nbtn{position:relative;width:32px;height:32px;border-radius:7px;border:1.5px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;} .ndot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid var(--white);}
+.content{padding:22px;flex:1;}
+
+/* FORMS & BUTTONS */
+.fg{margin-bottom:15px;} .fg label{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--r);font-family:inherit;font-size:13px;color:var(--text);background:var(--cream);transition:border-color .18s;outline:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--navy);background:var(--white);} .fg textarea{resize:vertical;min-height:70px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;} .frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--r);border:none;cursor:pointer;font-family:inherit;font-weight:500;font-size:13px;transition:all .16s;white-space:nowrap;}
+.btn-navy{background:var(--navy);color:#fff;} .btn-navy:hover{background:var(--navy-light);}
+.btn-gold{background:var(--gold);color:#fff;} .btn-gold:hover{background:var(--gold-light);color:var(--navy);}
+.btn-out{background:transparent;border:1.5px solid var(--border);color:var(--text);} .btn-out:hover{border-color:var(--navy);}
+.btn-ok{background:var(--success);color:#fff;} .btn-del{background:var(--danger);color:#fff;}
+.btn-sm{padding:5px 11px;font-size:12px;} .btn-xs{padding:3px 8px;font-size:11px;border-radius:6px;} .btn-full{width:100%;justify-content:center;}
+.ico-btn{width:28px;height:28px;padding:0;justify-content:center;align-items:center;border-radius:6px;border:none;cursor:pointer;background:var(--cream-dark);font-size:13px;transition:all .15s;display:inline-flex;} .ico-btn:hover{background:var(--cream);}
+
+/* CARDS, TABLES, VIEWS */
+.view{display:none;} .view.on{display:block;}
+.bc{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin-bottom:16px;} .bc .sep{opacity:.35;} .bc .cur{color:var(--text);font-weight:500;} .bc span{cursor:pointer;} .bc span:hover{color:var(--navy);}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.scard{background:var(--white);border-radius:var(--r-lg);padding:16px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.scard::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:2px 0 0 2px;}
+.scard.c-gold::before{background:var(--gold);} .scard.c-ok::before{background:var(--success);} .scard.c-warn::before{background:var(--warn);} .scard.c-bad::before{background:var(--danger);} .scard.c-info::before{background:var(--info);}
+.sval{font-family:'DM Serif Display',serif;font-size:28px;color:var(--navy);line-height:1;} .slbl{font-size:11px;color:var(--muted);margin-top:3px;} .sico{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;opacity:.1;}
+.card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--border);overflow:hidden;margin-bottom:16px;}
+.ch{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;} .ctitle{font-family:'DM Serif Display',serif;font-size:15px;color:var(--navy);}
+.cb{padding:16px;} .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;} .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+table{width:100%;border-collapse:collapse;font-size:13px;} th{text-align:left;padding:9px 13px;background:var(--cream-mid);color:var(--muted);font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+td{padding:10px 13px;border-bottom:1px solid var(--border);} tr:last-child td{border-bottom:none;} tr:hover td{background:var(--cream);}
+.bg{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.bg-ok{background:rgba(42,157,107,.11);color:var(--success);} .bg-warn{background:rgba(224,139,9,.11);color:var(--warn);} .bg-bad{background:rgba(192,57,43,.11);color:var(--danger);} .bg-info{background:rgba(36,117,176,.11);color:var(--info);} .bg-navy{background:rgba(15,30,54,.09);color:var(--navy);} .bg-gold{background:rgba(201,168,76,.13);color:#7a5e10;} .bg-gray{background:var(--cream-dark);color:var(--muted);} .bg-purple{background:rgba(110,47,138,.11);color:var(--purple);}
+.prog{height:5px;background:var(--cream-dark);border-radius:10px;overflow:hidden;} .pbar{height:100%;border-radius:10px;transition:width .3s;} .pbar.g{background:var(--success);} .pbar.b{background:var(--info);} .pbar.o{background:var(--warn);} .pbar.r{background:var(--danger);}
+.fbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.fsel{padding:6px 11px;border:1.5px solid var(--border);border-radius:7px;background:var(--white);font-family:inherit;font-size:12px;color:var(--text);cursor:pointer;outline:none;} .fsel:focus{border-color:var(--navy);}
+.chip{display:inline-flex;align-items:center;gap:3px;background:var(--cream-dark);color:var(--muted);padding:2px 7px;border-radius:4px;font-size:11px;}
+.df{margin-bottom:11px;} .dl{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px;} .dv{font-size:13px;}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);} .empty .ei{font-size:36px;margin-bottom:10px;opacity:.35;}
+.rec-tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(201,168,76,.12);color:#7a5e10;font-weight:500;}
+.ptab{padding:9px 16px;border:none;border-bottom:3px solid transparent;background:transparent;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;color:var(--muted);transition:all .16s;margin-bottom:-2px;} .ptab:hover{color:var(--navy);} .ptab.on{color:var(--navy);border-bottom-color:var(--navy);font-weight:600;}
+.cb-wrap{margin-bottom:9px;} .cb-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:3px;} .cb-track{height:8px;background:var(--cream-dark);border-radius:10px;overflow:hidden;} .cb-fill{height:100%;border-radius:10px;}
+.tl{position:relative;padding-left:22px;} .tl::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--border);}
+.tl-item{position:relative;margin-bottom:12px;} .tl-dot{position:absolute;left:-18px;width:11px;height:11px;border-radius:50%;background:var(--navy);border:2px solid var(--white);box-shadow:0 0 0 2px var(--navy);}
+.tl-dot.ok{background:var(--success);box-shadow:0 0 0 2px var(--success);} .tl-dot.w{background:var(--warn);box-shadow:0 0 0 2px var(--warn);} .tl-dot.r{background:var(--danger);box-shadow:0 0 0 2px var(--danger);}
+.tl-body{background:var(--cream);border-radius:var(--r);padding:9px 12px;} .tl-name{font-weight:500;font-size:12.5px;} .tl-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.al-item{display:flex;align-items:start;gap:11px;padding:11px 14px;border-radius:var(--r);margin-bottom:8px;cursor:pointer;}
+.al-item.r{background:rgba(192,57,43,.07);border-left:3px solid var(--danger);} .al-item.w{background:rgba(224,139,9,.07);border-left:3px solid var(--warn);} .al-item.i{background:rgba(36,117,176,.07);border-left:3px solid var(--info);}
+.al-text .al-name{font-weight:600;font-size:13px;} .al-text .al-desc{font-size:11.5px;color:var(--muted);margin-top:2px;} .al-date{font-size:10.5px;color:var(--muted);white-space:nowrap;margin-left:auto;}
+.taf-hero{background:var(--navy);border-radius:var(--r-lg);padding:20px 22px;margin-bottom:18px;position:relative;overflow:hidden;}
+.taf-hero::before{content:'';position:absolute;right:-20px;top:-20px;width:150px;height:150px;border-radius:50%;background:rgba(201,168,76,.07);}
+.taf-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px;}
+.taf-col{background:rgba(255,255,255,.06);border-radius:9px;padding:12px;} .taf-col-title{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px;}
+.taf-item{background:rgba(255,255,255,.08);border-radius:6px;padding:9px 11px;margin-bottom:7px;cursor:pointer;transition:background .15s;} .taf-item:hover{background:rgba(255,255,255,.13);}
+.taf-item.retard{border-left:3px solid var(--danger);} .taf-item.today{border-left:3px solid var(--gold);} .taf-item.proche{border-left:3px solid var(--warn);}
+.taf-item-name{font-size:12px;font-weight:500;color:#fff;} .taf-item-meta{font-size:10.5px;color:rgba(255,255,255,.45);margin-top:2px;} .taf-item-dl{font-size:10px;margin-top:4px;font-weight:600;}
+.taf-item-dl.r{color:#ff8888;} .taf-item-dl.w{color:#ffc444;}
+.workflow-steps{display:flex;align-items:center;gap:0;margin-bottom:20px;}
+.ws{display:flex;align-items:center;gap:7px;padding:9px 16px;background:var(--white);border:1.5px solid var(--border);font-size:12.5px;font-weight:500;color:var(--muted);transition:all .18s;cursor:pointer;}
+.ws:first-child{border-radius:var(--r) 0 0 var(--r);} .ws:last-child{border-radius:0 var(--r) var(--r) 0;}
+.ws.on{background:var(--navy);border-color:var(--navy);color:#fff;} .ws.done{background:rgba(42,157,107,.1);border-color:var(--success);color:var(--success);}
+.ws-arrow{color:var(--muted);font-size:11px;margin:0 -1px;z-index:1;}
+.suivi-panel{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--border);padding:20px;margin-bottom:16px;} .sp-title{font-family:'DM Serif Display',serif;font-size:15px;color:var(--navy);margin-bottom:14px;}
+.frais-row{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:var(--r);padding:9px 12px;margin-bottom:7px;} .frais-row .fr-label{flex:1;font-size:12px;} .frais-row .fr-mt{font-weight:600;color:var(--navy);}
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:1000;align-items:center;justify-content:center;} .moverlay.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--r-lg);width:580px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.mh{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;} .mtitle{font-family:'DM Serif Display',serif;font-size:17px;color:var(--navy);}
+.mclose{width:26px;height:26px;border-radius:5px;border:none;background:var(--cream-dark);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.mb{padding:22px;} .mf{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end;}
+.smtp-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.smtp-opt{border:2px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .18s;position:relative;} .smtp-opt:hover{border-color:var(--navy);} .smtp-opt.selected{border-color:var(--navy);background:rgba(15,30,54,.03);}
+.smtp-opt-title{font-weight:600;font-size:13px;margin-bottom:4px;} .smtp-opt-desc{font-size:11.5px;color:var(--muted);}
+.smtp-opt-badge{position:absolute;top:10px;right:10px;font-size:10px;padding:2px 7px;border-radius:10px;}
+.smtp-opt.selected .smtp-opt-badge{background:var(--navy);color:#fff;} .smtp-opt:not(.selected) .smtp-opt-badge{background:var(--cream-dark);color:var(--muted);}
+.smtp-custom-fields{display:none;} .smtp-custom-fields.show{display:block;}
+.kpi-row{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+.kpi{background:var(--white);border-radius:var(--r-lg);padding:14px 16px;border:1px solid var(--border);flex:1;min-width:120px;}
+.kv{font-family:'DM Serif Display',serif;font-size:22px;color:var(--navy);} .kl{font-size:11px;color:var(--muted);margin-top:2px;}
+.pmodal{background:var(--white);border-radius:var(--r-lg);width:640px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+#toast{position:fixed;bottom:22px;right:22px;z-index:9999;pointer-events:none;}
+.toast{background:var(--navy);color:#fff;padding:10px 16px;border-radius:var(--r);margin-top:7px;font-size:12.5px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lg);animation:su .25s ease;}
+.toast.ok{background:var(--success);} .toast.err{background:var(--danger);} .toast.wrn{background:var(--warn);}
+@keyframes su{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+code{background:var(--cream-dark);padding:2px 6px;border-radius:4px;font-size:11px;font-family:monospace;}
+
+/* ═══ NEW V4 MODULE STYLES ═══ */
+.ts-timer{display:flex;align-items:center;gap:14px;background:var(--navy);border-radius:var(--r-lg);padding:16px 20px;margin-bottom:16px;color:#fff;}
+.ts-display{font-family:'DM Serif Display',serif;font-size:32px;letter-spacing:2px;}
+.ts-btn{padding:8px 16px;border-radius:var(--r);border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;color:#fff;}
+.ts-btn.start{background:var(--success);} .ts-btn.stop{background:var(--danger);} .ts-btn.pause{background:var(--warn);}
+.inv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.ged-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px;}
+.ged-folder{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--border);padding:16px;text-align:center;cursor:pointer;transition:all .15s;}
+.ged-folder:hover{box-shadow:var(--shadow);border-color:var(--navy);}
+.ged-folder-ico{font-size:28px;margin-bottom:6px;} .ged-folder-name{font-size:12px;font-weight:600;color:var(--navy);} .ged-folder-count{font-size:10px;color:var(--muted);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:16px;}
+.cal-header{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding:6px;text-transform:uppercase;letter-spacing:1px;}
+.cal-day{background:var(--white);border:1px solid var(--border);border-radius:4px;min-height:55px;padding:4px 5px;font-size:11px;cursor:pointer;} .cal-day:hover{border-color:var(--navy);}
+.cal-day.today{background:rgba(201,168,76,.1);border-color:var(--gold);} .cal-day.other{opacity:.35;}
+.cal-day-num{font-weight:600;font-size:11px;color:var(--navy);}
+.cal-event{font-size:8px;padding:1px 3px;border-radius:3px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cal-event.tva{background:rgba(192,57,43,.12);color:var(--danger);} .cal-event.cnss{background:rgba(36,117,176,.12);color:var(--info);} .cal-event.is{background:rgba(224,139,9,.12);color:var(--warn);} .cal-event.ir{background:rgba(42,157,107,.12);color:var(--success);}
+.cal-legend{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.cal-legend-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);}
+.cal-legend-dot{width:10px;height:10px;border-radius:3px;}
+.rent-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.rent-positive{color:var(--success);} .rent-negative{color:var(--danger);}
+.notif-item{display:flex;align-items:start;gap:12px;padding:14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;} .notif-item:hover{background:var(--cream);} .notif-item.unread{background:rgba(201,168,76,.05);border-left:3px solid var(--gold);}
+.notif-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.notif-title{font-weight:600;font-size:13px;} .notif-desc{font-size:12px;color:var(--muted);margin-top:2px;} .notif-time{font-size:11px;color:var(--muted);white-space:nowrap;}
+.api-endpoint{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:6px;display:flex;align-items:center;gap:10px;}
+.api-method{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;font-family:monospace;}
+.api-method.get{background:rgba(42,157,107,.15);color:var(--success);} .api-method.post{background:rgba(36,117,176,.15);color:var(--info);} .api-method.put{background:rgba(224,139,9,.15);color:var(--warn);} .api-method.del{background:rgba(192,57,43,.15);color:var(--danger);}
+.api-path{font-family:monospace;font-size:11px;color:var(--navy);} .api-desc{font-size:11px;color:var(--muted);margin-left:auto;}
+.sig-status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:12px;}
+.sig-pending{background:rgba(224,139,9,.12);color:var(--warn);} .sig-signed{background:rgba(42,157,107,.12);color:var(--success);} .sig-rejected{background:rgba(192,57,43,.12);color:var(--danger);}
+.pipeline-stages{display:flex;gap:12px;margin-bottom:16px;overflow-x:auto;}
+.pipeline-col{background:var(--cream);border-radius:var(--r-lg);padding:12px;min-width:200px;flex:1;}
+.pipeline-col-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.pipeline-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:6px;cursor:pointer;transition:all .15s;} .pipeline-card:hover{box-shadow:var(--shadow);}
+.wf-steps{display:flex;align-items:center;gap:0;margin-bottom:16px;flex-wrap:wrap;}
+.wf-step{padding:8px 16px;border:1.5px solid var(--border);font-size:12px;font-weight:500;color:var(--muted);background:var(--white);cursor:pointer;transition:all .15s;}
+.wf-step:first-child{border-radius:var(--r) 0 0 var(--r);} .wf-step:last-child{border-radius:0 var(--r) var(--r) 0;}
+.wf-step.active{background:var(--navy);color:#fff;border-color:var(--navy);} .wf-step.done{background:rgba(42,157,107,.1);color:var(--success);border-color:var(--success);}
+.role-tab{padding:9px 6px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--cream);cursor:pointer;font-size:12px;font-weight:500;color:var(--muted);text-align:center;transition:all .18s;} .role-tab.on{border-color:var(--navy);background:var(--navy);color:#fff;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.plat-stats,.stats4,.inv-stats,.rent-summary{grid-template-columns:repeat(2,1fr);} .cabinets-grid{grid-template-columns:repeat(2,1fr);} .two-col,.three-col{grid-template-columns:1fr;} .taf-cols{grid-template-columns:1fr;}}
+@media(max-width:768px){.sidebar{width:0;overflow:hidden;} .sidebar.open{width:var(--sw);} .main{margin-left:0;} .tl-split{grid-template-columns:1fr;} .tl-left{display:none;} .cabinets-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ECRAN 1 : LOGIN SUPER-ADMIN -->
+<div id="screen-platform-login">
+  <div class="platform-login-wrap">
+    <div class="platform-badge">🏛️ Plateforme Multi-Cabinet SaaS</div>
+    <div class="platform-brand">Cab<span>Expert</span></div>
+    <div class="platform-tagline">Gestion centralisée de vos cabinets d'expertise comptable</div>
+    <div class="platform-lcard">
+      <div class="plcard-title">Accès Super-Administrateur</div>
+      <div class="fg"><label>Identifiant</label><input type="text" id="sa-user" value="superadmin@cabexpert.io" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#fff;"></div>
+      <div class="fg"><label>Mot de passe</label><input type="password" id="sa-pass" value="••••••••" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#fff;"></div>
+      <button class="btn btn-gold btn-full" onclick="loginPlatform()" style="padding:12px;margin-top:4px;font-size:14px;">🔐 Accéder à la plateforme</button>
+      <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.07);">
+        <div style="font-size:11px;color:rgba(255,255,255,.25);margin-bottom:10px;">Ou accéder directement à un cabinet :</div>
+        <button class="btn btn-out" onclick="showTenantLogin(null)" style="border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.5);font-size:12px;">🏢 Connexion cabinet →</button>
+      </div>
+    </div>
+    <div style="margin-top:20px;font-size:11px;color:rgba(255,255,255,.2);">CabExpert Platform v4.0 · © 2025</div>
+  </div>
+</div>
+
+<!-- ECRAN 2 : SUPER-ADMIN DASHBOARD -->
+<div id="screen-platform">
+  <div class="platform-topbar">
+    <div class="ptb-brand">Cab<span>Expert</span></div>
+    <span class="ptb-badge">Super Admin</span>
+    <div class="ptb-right">
+      <span class="ptb-user">superadmin@cabexpert.io</span>
+      <button class="ptb-logout" onclick="logoutPlatform()">⬆ Déconnexion</button>
+    </div>
+  </div>
+  <div class="platform-content">
+    <div class="plat-stats" id="plat-stats"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy);">Cabinets enregistrés</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <select class="fsel"><option>Tous statuts</option><option>Actif</option><option>Essai</option><option>Suspendu</option></select>
+        <button class="btn btn-navy" onclick="openModal('m-new-cabinet')">+ Nouveau cabinet</button>
+      </div>
+    </div>
+    <div class="cabinets-grid" id="cabinets-grid"></div>
+    <div class="card"><div class="ch"><span class="ctitle">📋 Journal d'activité plateforme</span></div>
+      <table><thead><tr><th>Date</th><th>Action</th><th>Cabinet</th><th>Détail</th><th>IP</th></tr></thead><tbody id="plat-logs"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ECRAN 3 : LOGIN CABINET -->
+<div id="screen-tenant-login">
+  <div class="tl-split">
+    <div class="tl-left" id="tl-left-panel">
+      <div class="tl-left-bg" id="tl-left-bg"></div>
+      <div class="tl-left-content">
+        <button class="tl-back" onclick="backToPlatform()">← Retour à la plateforme</button>
+        <div class="tenant-logo-big" id="tl-cabinet-name">Cabinet</div>
+        <div class="tenant-desc" id="tl-cabinet-desc">Gestion des missions, tâches et suivi des travaux</div>
+        <div style="margin-top:32px;" id="tl-cabinet-stats"></div>
+        <div class="platform-credit">Propulsé par CabExpert Platform v4</div>
+      </div>
+    </div>
+    <div class="tl-right">
+      <div style="margin-bottom:28px;">
+        <div class="tl-right-title">Connexion</div>
+        <div class="tl-right-sub" id="tl-right-sub">Accédez à votre espace cabinet</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;">Se connecter en tant que</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;" id="role-tabs-container">
+          <div class="role-tab on" onclick="setTRole('admin',this)">👑<br><span style="font-size:9px;">Admin</span></div>
+          <div class="role-tab" onclick="setTRole('expert',this)">🎓<br><span style="font-size:9px;">Expert</span></div>
+          <div class="role-tab" onclick="setTRole('senior',this)">🎯<br><span style="font-size:9px;">Sénior</span></div>
+          <div class="role-tab" onclick="setTRole('collab',this)">👤<br><span style="font-size:9px;">Collab.</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px;">
+          <div class="role-tab" onclick="setTRole('accueil',this)">🛎️<br><span style="font-size:9px;">Accueil</span></div>
+          <div class="role-tab" onclick="setTRole('secretaire',this)">📋<br><span style="font-size:9px;">Secrétaire</span></div>
+          <div class="role-tab" onclick="setTRole('client',this)">🏢<br><span style="font-size:9px;">Client</span></div>
+          <div class="role-tab" onclick="setTRole('rh',this)">👥<br><span style="font-size:9px;">RH</span></div>
+        </div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" id="t-email" value="admin@cabinet1.ma"></div>
+      <div class="fg"><label>Mot de passe</label><input type="password" id="t-pass" value="••••••••"></div>
+      <button class="btn btn-navy btn-full" onclick="loginTenant()" style="padding:11px;">🔐 Connexion</button>
+    </div>
+  </div>
+</div>
+
+<!-- ECRAN 4 : APPLICATION CABINET -->
+<div id="screen-tenant-app">
+<div class="shell">
+
+<!-- Sidebar -->
+<aside class="sidebar" id="main-sidebar">
+  <div class="sb-head">
+    <div class="sb-cabinet-name" id="sb-cabinet-name">Cabinet</div>
+    <div class="sb-brand">Cab<span>Expert</span></div>
+    <div class="sb-year" onclick="showView('annees')">📅 <span id="sb-yr">2025</span> ▾</div>
+  </div>
+  <nav class="sb-nav" id="sb-nav"></nav>
+  <div class="sb-foot">
+    <div class="uinfo">
+      <div class="uavatar" id="u-av" style="background:var(--gold);">A</div>
+      <div><div class="uname" id="u-nm">Utilisateur</div><div class="urole" id="u-rl">Admin</div></div>
+      <button onclick="logoutTenant()" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:14px;opacity:.45;" title="Déconnexion">🚪</button>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button onclick="document.getElementById('main-sidebar').classList.toggle('open')" style="display:none;background:none;border:none;font-size:18px;cursor:pointer;" class="mobile-menu">☰</button>
+    <div class="ptitle" id="p-title">Mes tâches à faire</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="sbox">🔍 <input type="text" placeholder="Rechercher..." id="global-search" oninput="globalSearch(this.value)"></div>
+    <div class="nbtn" onclick="showView('notifications')">🔔<div class="ndot" id="notif-dot"></div></div>
+    <button id="btn-switch-cabinet" onclick="backToPlatform()" style="display:none;background:var(--cream);border:1.5px solid var(--border);border-radius:7px;padding:5px 10px;font-size:11px;cursor:pointer;color:var(--muted);">🏛️ Plateforme</button>
+  </div>
+</div>
+<div class="content">
+
+  <!-- VUE : MES TACHES A FAIRE -->
+  <div class="view on" id="view-taf">
+    <div class="bc"><span>🏠</span><span class="sep">/</span><span class="cur">Mes tâches à faire</span></div>
+    <div class="taf-hero">
+      <div style="font-family:'DM Serif Display',serif;font-size:19px;color:#fff;">Mes tâches à faire</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:2px;" id="taf-date"></div>
+      <div class="taf-cols">
+        <div class="taf-col"><div class="taf-col-title">🔴 En retard</div><div id="taf-retard"></div></div>
+        <div class="taf-col"><div class="taf-col-title">🟡 Aujourd'hui</div><div id="taf-today"></div></div>
+        <div class="taf-col"><div class="taf-col-title">🟠 Échéance proche</div><div id="taf-proche"></div></div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="ch"><span class="ctitle">Mes missions actives</span><button class="btn btn-sm btn-out" onclick="showView('suivi')">Suivi →</button></div>
+        <table><thead><tr><th>Dossier</th><th>Mission</th><th>Avancement</th><th>Statut</th></tr></thead><tbody id="taf-missions"></tbody></table>
+      </div>
+      <div class="card"><div class="ch"><span class="ctitle">Activité récente</span></div><div class="cb" id="taf-activite"></div></div>
+    </div>
+  </div>
+
+  <!-- VUE : SUIVI DES TRAVAUX -->
+  <div class="view" id="view-suivi">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Suivi des travaux</span></div>
+    <div class="workflow-steps">
+      <div class="ws on" id="ws1" onclick="setWS(1)"><span>1️⃣</span> Dossier</div><div class="ws-arrow">›</div>
+      <div class="ws" id="ws2" onclick="setWS(2)"><span>2️⃣</span> Mission</div><div class="ws-arrow">›</div>
+      <div class="ws" id="ws3" onclick="setWS(3)"><span>3️⃣</span> Tâche</div><div class="ws-arrow">›</div>
+      <div class="ws" id="ws4" onclick="setWS(4)"><span>4️⃣</span> Mise à jour</div>
+    </div>
+    <div id="swp1"><div class="fbar"><input class="fsel" style="width:220px;" placeholder="🔍 Rechercher..." oninput="filterSuiviDossiers(this.value)"></div><div class="card"><table><thead><tr><th>Réf.</th><th>Client</th><th>Secteur</th><th>Responsable</th><th>Missions</th><th>Statut</th><th></th></tr></thead><tbody id="suivi-dossiers"></tbody></table></div></div>
+    <div id="swp2" style="display:none;"><div style="background:rgba(15,30,54,.04);border-radius:var(--r);padding:9px 13px;margin-bottom:12px;font-size:13px;display:flex;align-items:center;gap:10px;"><span>📁</span><strong id="suivi-dos-label"></strong><button class="btn btn-xs btn-out" onclick="setWS(1)">Changer</button></div><div class="card"><div class="ch"><span class="ctitle">Missions du dossier</span><button class="btn btn-sm btn-navy" onclick="openModal('m-mission')">+ Mission</button></div><table><thead><tr><th>Nature</th><th>Période</th><th>Assigné à</th><th>Deadline</th><th>Avancement</th><th>Statut</th><th></th></tr></thead><tbody id="suivi-missions"></tbody></table></div></div>
+    <div id="swp3" style="display:none;"><div style="background:rgba(15,30,54,.04);border-radius:var(--r);padding:9px 13px;margin-bottom:12px;font-size:13px;">📁 <strong id="suivi-dos2"></strong> › 📋 <strong id="suivi-mis-label"></strong><button class="btn btn-xs btn-out" style="margin-left:8px;" onclick="setWS(2)">Changer</button></div><div class="card"><div class="ch"><span class="ctitle">Tâches de la mission</span><button class="btn btn-sm btn-navy" onclick="openModal('m-tache')">+ Tâche</button></div><table><thead><tr><th>#</th><th>Tâche</th><th>Assigné à</th><th>Deadline</th><th>Avancement</th><th>Périodicité</th><th>Statut</th><th></th></tr></thead><tbody id="suivi-taches"></tbody></table></div></div>
+    <div id="swp4" style="display:none;"><div style="background:rgba(15,30,54,.04);border-radius:var(--r);padding:9px 13px;margin-bottom:14px;font-size:13px;">📁 <strong id="suivi-dos3"></strong> › 📋 <strong id="suivi-mis2"></strong> › ✅ <strong id="suivi-tache-label"></strong><button class="btn btn-xs btn-out" style="margin-left:8px;" onclick="setWS(3)">Changer</button></div>
+      <div class="two-col"><div><div class="suivi-panel"><div class="sp-title">📈 Mise à jour avancement</div><div class="fg"><label>Statut</label><select id="sv-statut"><option>Ouvert</option><option>En cours</option><option>En attente</option><option>Bloqué</option><option>Terminé</option></select></div><div class="fg"><label>Taux d'avancement : <strong id="sv-pct-lbl">0%</strong></label><input type="range" min="0" max="100" value="0" id="sv-range" oninput="document.getElementById('sv-pct-lbl').textContent=this.value+'%'" style="width:100%;accent-color:var(--navy);margin-top:6px;"></div><div class="fg"><label>Actions réalisées</label><textarea placeholder="Décrire les actions effectuées..."></textarea></div><div class="fg"><label>Commentaires & blocages</label><textarea placeholder="Points de blocage, remarques..."></textarea></div><div class="frow"><div class="fg"><label>Date de clôture</label><input type="date"></div><div class="fg"><label>Date estimée fin</label><input type="date"></div></div><button class="btn btn-navy" style="width:100%;justify-content:center;" onclick="saveSuivi()">💾 Enregistrer</button></div></div>
+      <div><div class="suivi-panel"><div class="sp-title">💰 Frais sur cette tâche</div><div id="frais-list-suivi"></div><button class="btn btn-sm btn-out" style="width:100%;justify-content:center;margin-top:8px;" onclick="openModal('m-frais-inline')">+ Ajouter un frais</button></div><div class="suivi-panel"><div class="sp-title">🕐 Historique</div><div class="tl" id="sv-historique"></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- VUE : AFFECTATION -->
+  <div class="view" id="view-affectation"><div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Affectation</span></div><div id="affec-content"></div></div>
+
+  <!-- VUE : DASHBOARD -->
+  <div class="view" id="view-dashboard">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Tableau de bord</span></div>
+    <div class="stats4" id="dash-stats"></div>
+    <div class="two-col">
+      <div class="card"><div class="ch"><span class="ctitle">Charge collaborateurs</span></div><div class="cb" id="dash-charge"></div></div>
+      <div class="card"><div class="ch"><span class="ctitle">Alertes récentes</span><button class="btn btn-sm btn-out" onclick="showView('alertes')">Voir tout</button></div><div class="cb" id="dash-alertes"></div></div>
+    </div>
+    <div class="card"><div class="ch"><span class="ctitle">Avancement par dossier</span></div>
+      <table><thead><tr><th>Dossier</th><th>Missions actives</th><th>Tâches en retard</th><th>Avancement</th><th>Responsable</th></tr></thead><tbody id="dash-dossiers"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VUE : DOSSIERS -->
+  <div class="view" id="view-dossiers">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Dossiers clients</span></div>
+    <div class="fbar"><select class="fsel" onchange="filterTable('t-dossiers',this.value,3)"><option value="">Tous secteurs</option><option>Commerce</option><option>Industrie</option><option>Services</option><option>BTP</option></select><select class="fsel" onchange="filterTable('t-dossiers',this.value,5)"><option value="">Tous statuts</option><option>Actif</option><option>Inactif</option></select><button class="btn btn-navy" onclick="openModal('m-dossier')" style="margin-left:auto;">+ Nouveau dossier</button></div>
+    <div class="card"><table><thead><tr><th>Réf.</th><th>Client</th><th>Secteur</th><th>Responsable</th><th>Missions</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="t-dossiers"></tbody></table></div>
+  </div>
+
+  <!-- VUE : TIMESHEET -->
+  <div class="view" id="view-timesheet">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Gestion des temps</span></div>
+    <div class="ts-timer">
+      <div><div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:4px;">Chronomètre actif</div><div class="ts-display" id="ts-display">00:00:00</div></div>
+      <div style="margin-left:auto;display:flex;gap:8px;">
+        <select id="ts-dossier" class="fsel" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);"><option>SARL Transport Atlas</option><option>SA Bâtiment Maghreb</option><option>SARL Agro Maroc</option></select>
+        <select id="ts-mission" class="fsel" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);"><option>Tenue comptable</option><option>Déclarations TVA</option><option>Bilan annuel</option></select>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="ts-btn start" id="ts-start-btn" onclick="tsToggle()">▶ Démarrer</button>
+        <button class="ts-btn stop" onclick="tsStop()" style="display:none;" id="ts-stop-btn">■ Arrêter</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div class="scard c-gold"><div class="sval" id="ts-total-today">0h00</div><div class="slbl">Aujourd'hui</div></div>
+      <div class="scard c-ok"><div class="sval" id="ts-total-week">0h00</div><div class="slbl">Cette semaine</div></div>
+      <div class="scard c-info"><div class="sval" id="ts-total-month">0h00</div><div class="slbl">Ce mois</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="ch"><span class="ctitle">Mes entrées de temps</span><button class="btn btn-sm btn-navy" onclick="openModal('m-timesheet')">+ Saisie manuelle</button></div>
+        <table><thead><tr><th>Date</th><th>Dossier</th><th>Mission</th><th>Durée</th><th>Note</th><th></th></tr></thead><tbody id="t-timesheet"></tbody></table>
+      </div>
+      <div><div class="card"><div class="ch"><span class="ctitle">Heures par mission</span></div><div class="cb" id="ts-by-mission"></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Charge par collaborateur</span></div><div class="cb" id="ts-by-user"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUE : FACTURATION -->
+  <div class="view" id="view-facturation">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Facturation</span></div>
+    <div class="inv-stats">
+      <div class="scard c-gold"><div class="sval" id="inv-total">125 400</div><div class="slbl">CA Total (MAD)</div></div>
+      <div class="scard c-ok"><div class="sval" id="inv-paid">98 200</div><div class="slbl">Payé (MAD)</div></div>
+      <div class="scard c-warn"><div class="sval" id="inv-pending">18 700</div><div class="slbl">En attente</div></div>
+      <div class="scard c-bad"><div class="sval" id="inv-overdue">8 500</div><div class="slbl">Impayé</div></div>
+    </div>
+    <div style="display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid var(--border);">
+      <button class="ptab on" onclick="switchInvTab('factures',this)">📄 Factures</button>
+      <button class="ptab" onclick="switchInvTab('devis',this)">📝 Devis</button>
+      <button class="ptab" onclick="switchInvTab('paiements',this)">💳 Paiements</button>
+      <button class="ptab" onclick="switchInvTab('relances',this)">📨 Relances</button>
+    </div>
+    <div id="inv-factures">
+      <div class="fbar"><select class="fsel"><option>Tous statuts</option><option>Payée</option><option>En attente</option><option>Impayée</option></select><button class="btn btn-navy" onclick="openModal('m-facture')" style="margin-left:auto;">+ Nouvelle facture</button><button class="btn btn-out" style="margin-left:6px;" onclick="openModal('m-devis')">+ Devis</button></div>
+      <div class="card"><table><thead><tr><th>N°</th><th>Client</th><th>Objet</th><th>Montant</th><th>Date</th><th>Échéance</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="t-factures"></tbody></table></div>
+    </div>
+    <div id="inv-devis" style="display:none;"><div class="card"><table><thead><tr><th>N°</th><th>Client</th><th>Objet</th><th>Montant</th><th>Date</th><th>Validité</th><th>Statut</th><th></th></tr></thead><tbody id="t-devis"></tbody></table></div></div>
+    <div id="inv-paiements" style="display:none;"><div class="card"><table><thead><tr><th>Date</th><th>Facture</th><th>Client</th><th>Montant</th><th>Mode</th><th>Référence</th></tr></thead><tbody id="t-paiements"></tbody></table></div></div>
+    <div id="inv-relances" style="display:none;"><div class="card"><table><thead><tr><th>Date</th><th>Client</th><th>Facture</th><th>Montant dû</th><th>Type</th><th>Statut</th></tr></thead><tbody id="t-relances"></tbody></table></div></div>
+  </div>
+
+  <!-- VUE : PORTAIL CLIENT -->
+  <div class="view" id="view-portail-client">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Portail client</span></div>
+    <div class="stats4">
+      <div class="scard c-gold"><div class="sval" id="pc-missions">3</div><div class="slbl">Missions actives</div></div>
+      <div class="scard c-ok"><div class="sval" id="pc-docs">12</div><div class="slbl">Documents disponibles</div></div>
+      <div class="scard c-info"><div class="sval" id="pc-demandes">2</div><div class="slbl">Demandes en cours</div></div>
+      <div class="scard c-warn"><div class="sval" id="pc-messages">1</div><div class="slbl">Messages non lus</div></div>
+    </div>
+    <div class="two-col">
+      <div><div class="card"><div class="ch"><span class="ctitle">État de mes missions</span></div><div class="cb" id="pc-missions-list"></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Documents à télécharger</span></div><div class="cb" id="pc-docs-list"></div></div>
+      </div>
+      <div><div class="card"><div class="ch"><span class="ctitle">Déposer un document</span></div><div class="cb"><div class="fg"><label>Type</label><select><option>Facture achat</option><option>Relevé bancaire</option><option>Justificatif</option><option>Autre</option></select></div><div class="fg"><label>Fichier</label><input type="file" style="padding:7px;"></div><div class="fg"><label>Commentaire</label><textarea rows="2" placeholder="Description du document..."></textarea></div><button class="btn btn-navy btn-full" onclick="showToast('Document déposé ✓','ok')">📤 Déposer</button></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Messagerie cabinet</span></div><div class="cb" id="pc-messages-list"></div><div style="padding:0 16px 16px;"><div style="display:flex;gap:6px;"><input type="text" class="fsel" style="flex:1;width:auto;" placeholder="Votre message..."><button class="btn btn-navy btn-sm" onclick="showToast('Message envoyé ✓','ok')">Envoyer</button></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUE : GED -->
+  <div class="view" id="view-ged">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">GED – Documents</span></div>
+    <div class="fbar">
+      <input class="fsel" style="width:240px;" placeholder="🔍 Rechercher un document..." id="ged-search">
+      <select class="fsel"><option>Tous types</option><option>PDF</option><option>Excel</option><option>Image</option></select>
+      <select class="fsel"><option>Toutes années</option><option>2025</option><option>2024</option><option>2023</option></select>
+      <button class="btn btn-navy" onclick="openModal('m-upload')" style="margin-left:auto;">📤 Upload</button>
+    </div>
+    <div class="ged-grid" id="ged-folders"></div>
+    <div class="card"><div class="ch"><span class="ctitle">Documents récents</span></div>
+      <table><thead><tr><th>Nom</th><th>Dossier</th><th>Type</th><th>Taille</th><th>Date</th><th>Version</th><th>Actions</th></tr></thead><tbody id="t-ged"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VUE : CALENDRIER FISCAL -->
+  <div class="view" id="view-calendrier">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Calendrier fiscal</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="btn btn-out btn-sm" onclick="calNav(-1)">← Mois précédent</button>
+        <span style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--navy);min-width:180px;text-align:center;" id="cal-month-label">Mars 2025</span>
+        <button class="btn btn-out btn-sm" onclick="calNav(1)">Mois suivant →</button>
+      </div>
+      <button class="btn btn-navy btn-sm" onclick="openModal('m-echeance')">+ Échéance</button>
+    </div>
+    <div class="cal-legend">
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(192,57,43,.7);"></div>TVA</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(36,117,176,.7);"></div>CNSS</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(224,139,9,.7);"></div>IS</div>
+      <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(42,157,107,.7);"></div>IR</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="card"><div class="ch"><span class="ctitle">Prochaines échéances</span></div>
+      <table><thead><tr><th>Date</th><th>Type</th><th>Obligation</th><th>Concerné</th><th>Statut</th><th></th></tr></thead><tbody id="t-echeances"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VUE : PIECES COMPTABLES -->
+  <div class="view" id="view-pieces">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Pièces comptables</span></div>
+    <div class="stats4">
+      <div class="scard c-gold"><div class="sval" id="pc-factures-a">47</div><div class="slbl">Factures achat</div></div>
+      <div class="scard c-ok"><div class="sval" id="pc-factures-v">32</div><div class="slbl">Factures vente</div></div>
+      <div class="scard c-info"><div class="sval" id="pc-releves">8</div><div class="slbl">Relevés bancaires</div></div>
+      <div class="scard c-warn"><div class="sval" id="pc-justifs">15</div><div class="slbl">Justificatifs</div></div>
+    </div>
+    <div style="display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid var(--border);">
+      <button class="ptab on" onclick="switchPiecesTab('factures-achat',this)">🧾 Factures achat</button>
+      <button class="ptab" onclick="switchPiecesTab('factures-vente',this)">📄 Factures vente</button>
+      <button class="ptab" onclick="switchPiecesTab('releves',this)">🏦 Relevés bancaires</button>
+      <button class="ptab" onclick="switchPiecesTab('justificatifs',this)">📎 Justificatifs</button>
+    </div>
+    <div id="pieces-content">
+      <div class="fbar"><button class="btn btn-navy" onclick="openModal('m-piece')" style="margin-left:auto;">+ Ajouter pièce</button></div>
+      <div class="card"><table><thead><tr><th>N°</th><th>Fournisseur/Client</th><th>Date</th><th>Montant</th><th>Dossier</th><th>Statut OCR</th><th>Actions</th></tr></thead><tbody id="t-pieces"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- VUE : RENTABILITE -->
+  <div class="view" id="view-rentabilite">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Rentabilité des dossiers</span></div>
+    <div class="rent-summary">
+      <div class="scard c-gold"><div class="sval">125 400</div><div class="slbl">Honoraires facturés (MAD)</div></div>
+      <div class="scard c-info"><div class="sval">487h</div><div class="slbl">Temps total passé</div></div>
+      <div class="scard c-ok"><div class="sval rent-positive">+22%</div><div class="slbl">Rentabilité moyenne</div></div>
+      <div class="scard c-bad"><div class="sval">1</div><div class="slbl">Dossiers non rentables</div></div>
+    </div>
+    <div class="card"><div class="ch"><span class="ctitle">Analyse de rentabilité par dossier</span></div>
+      <table><thead><tr><th>Dossier</th><th>Honoraires</th><th>Heures</th><th>Coût estimé</th><th>Marge</th><th>Rentabilité</th><th>Tendance</th></tr></thead><tbody id="t-rentabilite"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VUE : AUTOMATISATION -->
+  <div class="view" id="view-automatisation">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Automatisation</span></div>
+    <div class="fbar"><button class="btn btn-navy" onclick="openModal('m-template')">+ Nouveau modèle</button><button class="btn btn-out" onclick="showToast('Génération automatique lancée','ok')">🔄 Générer tâches du mois</button></div>
+    <div id="auto-templates"></div>
+  </div>
+
+  <!-- VUE : NOTIFICATIONS -->
+  <div class="view" id="view-notifications">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Notifications</span></div>
+    <div class="fbar"><select class="fsel"><option>Toutes</option><option>Non lues</option><option>Retards</option><option>Deadlines</option><option>Blocages</option></select><button class="btn btn-sm btn-out" onclick="showToast('Toutes lues','ok')">✓ Tout marquer lu</button></div>
+    <div class="card"><div id="notif-list"></div></div>
+  </div>
+
+  <!-- VUE : ALERTES -->
+  <div class="view" id="view-alertes">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Alertes</span></div>
+    <div class="fbar"><select class="fsel"><option value="">Tous types</option><option>Retard</option><option>Deadline proche</option><option>Blocage</option></select><button class="btn btn-sm btn-out" onclick="document.querySelectorAll('.al-item').forEach(a=>a.style.opacity='.4');showToast('Toutes lues','ok')">✓ Tout marquer lu</button></div>
+    <div id="alertes-list"></div>
+  </div>
+
+  <!-- VUE : API & INTEGRATIONS -->
+  <div class="view" id="view-api">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">API & Intégrations</span></div>
+    <div class="two-col">
+      <div>
+        <div class="card"><div class="ch"><span class="ctitle">Clé API</span></div><div class="cb"><div class="fg"><label>Clé API active</label><div style="display:flex;gap:6px;"><input type="text" value="sk-cab-xxxxx-xxxxx-xxxxx" readonly style="font-family:monospace;"><button class="btn btn-sm btn-out" onclick="showToast('Clé copiée','ok')">📋</button></div></div><div class="fg"><label>Webhook URL</label><input type="url" placeholder="https://votre-serveur.com/webhook"></div><button class="btn btn-navy" onclick="showToast('Configuration API sauvegardée ✓','ok')">💾 Sauvegarder</button></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Endpoints disponibles</span></div><div class="cb" id="api-endpoints"></div></div>
+      </div>
+      <div>
+        <div class="card"><div class="ch"><span class="ctitle">Intégrations</span></div><div class="cb" id="api-integrations"></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Journal API</span></div><table><thead><tr><th>Date</th><th>Endpoint</th><th>Statut</th><th>Durée</th></tr></thead><tbody id="t-api-logs"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUE : SIGNATURE ELECTRONIQUE -->
+  <div class="view" id="view-signature">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Signature électronique</span></div>
+    <div class="stats4">
+      <div class="scard c-gold"><div class="sval" id="sig-total">8</div><div class="slbl">Documents envoyés</div></div>
+      <div class="scard c-ok"><div class="sval" id="sig-signed">5</div><div class="slbl">Signés</div></div>
+      <div class="scard c-warn"><div class="sval" id="sig-pending">2</div><div class="slbl">En attente</div></div>
+      <div class="scard c-bad"><div class="sval" id="sig-expired">1</div><div class="slbl">Expirés</div></div>
+    </div>
+    <div class="fbar"><button class="btn btn-navy" onclick="openModal('m-signature')">+ Envoyer à signer</button></div>
+    <div class="card"><table><thead><tr><th>Document</th><th>Client</th><th>Signataire</th><th>Envoyé le</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="t-signatures"></tbody></table></div>
+  </div>
+
+  <!-- VUE : MULTI-AGENCES -->
+  <div class="view" id="view-agences">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Multi-agences</span></div>
+    <div class="fbar"><button class="btn btn-navy" onclick="openModal('m-agence')">+ Nouvelle agence</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:16px;" id="agences-grid"></div>
+    <div class="card"><div class="ch"><span class="ctitle">Vue consolidée</span></div>
+      <table><thead><tr><th>Agence</th><th>Ville</th><th>Collaborateurs</th><th>Dossiers</th><th>CA</th><th>Statut</th></tr></thead><tbody id="t-agences"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VUE : SAUVEGARDES -->
+  <div class="view" id="view-sauvegardes">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Sauvegardes</span></div>
+    <div class="two-col">
+      <div>
+        <div class="card"><div class="ch"><span class="ctitle">Planification</span></div><div class="cb">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);"><span style="font-weight:500;">Sauvegarde quotidienne</span><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked onchange="showToast('Planification mise à jour','ok')"><span style="font-size:12px;">02:00</span></label></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);"><span style="font-weight:500;">Sauvegarde hebdomadaire</span><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked><span style="font-size:12px;">Dimanche 03:00</span></label></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;"><span style="font-weight:500;">Sauvegarde mensuelle</span><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked><span style="font-size:12px;">1er du mois 04:00</span></label></div>
+          <button class="btn btn-navy" style="margin-top:12px;width:100%;justify-content:center;" onclick="showToast('Sauvegarde manuelle lancée...','ok')">🔄 Lancer une sauvegarde maintenant</button>
+        </div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Statistiques stockage</span></div><div class="cb" id="backup-storage"></div></div>
+      </div>
+      <div class="card"><div class="ch"><span class="ctitle">Historique des sauvegardes</span></div><div id="backup-history"></div></div>
+    </div>
+  </div>
+
+  <!-- VUE : CRM -->
+  <div class="view" id="view-crm">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">CRM – Prospects</span></div>
+    <div class="stats4">
+      <div class="scard c-gold"><div class="sval">12</div><div class="slbl">Prospects</div></div>
+      <div class="scard c-info"><div class="sval">5</div><div class="slbl">En négociation</div></div>
+      <div class="scard c-ok"><div class="sval">3</div><div class="slbl">Devis envoyés</div></div>
+      <div class="scard c-warn"><div class="sval">45 000</div><div class="slbl">CA potentiel (MAD)</div></div>
+    </div>
+    <div class="pipeline-stages" id="crm-pipeline"></div>
+    <div class="card"><div class="ch"><span class="ctitle">Liste des prospects</span><button class="btn btn-sm btn-navy" onclick="openModal('m-prospect')">+ Prospect</button></div>
+      <table><thead><tr><th>Entreprise</th><th>Contact</th><th>Étape</th><th>Valeur</th><th>Source</th><th>Dernière activité</th><th></th></tr></thead><tbody id="t-prospects"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VUE : WORKFLOW VALIDATION -->
+  <div class="view" id="view-workflow">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Workflow de validation</span></div>
+    <div class="wf-steps">
+      <div class="wf-step done">✓ Collaborateur</div>
+      <div class="wf-step active">→ Sénior</div>
+      <div class="wf-step">Expert</div>
+      <div class="wf-step">Envoi client</div>
+      <div class="wf-step">Archivage</div>
+    </div>
+    <div class="card"><div class="ch"><span class="ctitle">Documents en attente de validation</span></div>
+      <table><thead><tr><th>Document</th><th>Dossier</th><th>Soumis par</th><th>Date</th><th>Étape</th><th>Actions</th></tr></thead><tbody id="t-workflow"></tbody></table>
+    </div>
+  </div>
+
+  <!-- VUE : PILOTAGE CABINET -->
+  <div class="view" id="view-pilotage">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Pilotage du cabinet</span></div>
+    <div class="stats4">
+      <div class="scard c-gold"><div class="sval">125 400</div><div class="slbl">CA total (MAD)</div></div>
+      <div class="scard c-ok"><div class="sval rent-positive">+22%</div><div class="slbl">Marge nette</div></div>
+      <div class="scard c-bad"><div class="sval">8 500</div><div class="slbl">Impayés (MAD)</div></div>
+      <div class="scard c-warn"><div class="sval">3</div><div class="slbl">Missions en retard</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><div class="ch"><span class="ctitle">Rentabilité par client</span></div><div class="cb" id="pilot-rentabilite"></div></div>
+      <div class="card"><div class="ch"><span class="ctitle">Performance collaborateurs</span></div><div class="cb" id="pilot-performance"></div></div>
+    </div>
+    <div class="card"><div class="ch"><span class="ctitle">Indicateurs mensuels</span></div><div class="cb" id="pilot-monthly"></div></div>
+  </div>
+
+  <!-- VUE : RH -->
+  <div class="view" id="view-rh">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Ressources humaines</span></div>
+    <div style="display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid var(--border);">
+      <button class="ptab on" onclick="switchRhTab('planning',this)">📅 Planning</button>
+      <button class="ptab" onclick="switchRhTab('conges',this)">🏖️ Congés</button>
+      <button class="ptab" onclick="switchRhTab('competences',this)">🎓 Compétences</button>
+    </div>
+    <div id="rh-planning"><div class="card"><div class="ch"><span class="ctitle">Planning collaborateurs</span></div><table><thead><tr><th>Collaborateur</th><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Disponibilité</th></tr></thead><tbody id="t-planning"></tbody></table></div></div>
+    <div id="rh-conges" style="display:none;"><div class="fbar"><button class="btn btn-navy" onclick="openModal('m-conge')">+ Demande congé</button></div><div class="card"><table><thead><tr><th>Collaborateur</th><th>Type</th><th>Du</th><th>Au</th><th>Jours</th><th>Statut</th><th></th></tr></thead><tbody id="t-conges"></tbody></table></div></div>
+    <div id="rh-competences" style="display:none;"><div class="card"><table><thead><tr><th>Collaborateur</th><th>Spécialités</th><th>Expérience</th><th>Certifications</th><th>Charge</th></tr></thead><tbody id="t-competences"></tbody></table></div></div>
+  </div>
+
+  <!-- VUE : DEMANDE PIECES -->
+  <div class="view" id="view-demande-pieces">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Demandes de pièces</span></div>
+    <div class="fbar"><button class="btn btn-navy" onclick="openModal('m-demande-piece')">+ Nouvelle demande</button><button class="btn btn-out" onclick="showToast('Relances envoyées','ok')">📨 Relancer tout</button></div>
+    <div class="card"><table><thead><tr><th>Client</th><th>Pièce demandée</th><th>Demandé le</th><th>Statut</th><th>Relances</th><th>Actions</th></tr></thead><tbody id="t-demande-pieces"></tbody></table></div>
+  </div>
+
+  <!-- VUE : ACCUEIL -->
+  <div class="view" id="view-accueil">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Portail Accueil</span></div>
+    <div class="stats4">
+      <div class="scard c-gold"><div class="sval">5</div><div class="slbl">RDV aujourd'hui</div></div>
+      <div class="scard c-info"><div class="sval">3</div><div class="slbl">Visiteurs</div></div>
+      <div class="scard c-ok"><div class="sval">8</div><div class="slbl">Appels reçus</div></div>
+      <div class="scard c-warn"><div class="sval">2</div><div class="slbl">Documents reçus</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card"><div class="ch"><span class="ctitle">Rendez-vous du jour</span><button class="btn btn-sm btn-navy" onclick="openModal('m-rdv')">+ RDV</button></div><div class="cb" id="accueil-rdv"></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Registre visiteurs</span><button class="btn btn-sm btn-navy" onclick="openModal('m-visiteur')">+ Enregistrer visite</button></div><table><thead><tr><th>Heure</th><th>Visiteur</th><th>Objet</th><th>Reçu par</th><th>Statut</th></tr></thead><tbody id="t-visiteurs"></tbody></table></div>
+      </div>
+      <div>
+        <div class="card"><div class="ch"><span class="ctitle">Journal appels</span><button class="btn btn-sm btn-navy" onclick="openModal('m-appel')">+ Appel</button></div><table><thead><tr><th>Heure</th><th>Appelant</th><th>Objet</th><th>Destinataire</th><th>Statut</th></tr></thead><tbody id="t-appels"></tbody></table></div>
+        <div class="card"><div class="ch"><span class="ctitle">Documents reçus</span></div><div class="cb" id="accueil-docs"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUE : SECRETAIRE -->
+  <div class="view" id="view-secretaire">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Portail Secrétaire</span></div>
+    <div class="stats4">
+      <div class="scard c-gold"><div class="sval">7</div><div class="slbl">RDV cette semaine</div></div>
+      <div class="scard c-info"><div class="sval">4</div><div class="slbl">Courriers à traiter</div></div>
+      <div class="scard c-ok"><div class="sval">2</div><div class="slbl">Signatures en attente</div></div>
+      <div class="scard c-warn"><div class="sval">3</div><div class="slbl">Relances à faire</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card"><div class="ch"><span class="ctitle">Agenda expert-comptable</span></div><div class="cb" id="sec-agenda"></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Gestion courriers</span><button class="btn btn-sm btn-navy" onclick="openModal('m-courrier')">+ Courrier</button></div><table><thead><tr><th>Date</th><th>Type</th><th>Expéditeur/Dest.</th><th>Objet</th><th>Statut</th></tr></thead><tbody id="t-courriers"></tbody></table></div>
+      </div>
+      <div>
+        <div class="card"><div class="ch"><span class="ctitle">Suivi signatures</span></div><div class="cb" id="sec-signatures"></div></div>
+        <div class="card"><div class="ch"><span class="ctitle">Tâches administratives</span><button class="btn btn-sm btn-navy" onclick="showToast('Tâche ajoutée','ok')">+ Tâche</button></div><div class="cb" id="sec-taches"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUE : TYPES MISSIONS -->
+  <div class="view" id="view-param-missions">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span>Paramétrage</span><span class="sep">/</span><span class="cur">Types de missions</span></div>
+    <div style="margin-bottom:14px;"><button class="btn btn-navy" onclick="openModal('m-nature')">+ Nouveau type</button></div>
+    <div class="card"><table><thead><tr><th>Libellé</th><th>Périodicité</th><th>Priorité</th><th>Délai cible</th><th>Date prévue</th><th>Actions</th></tr></thead><tbody id="t-natures"></tbody></table></div>
+  </div>
+
+  <!-- VUE : TYPES TACHES -->
+  <div class="view" id="view-param-taches">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span>Paramétrage</span><span class="sep">/</span><span class="cur">Types de tâches</span></div>
+    <div style="margin-bottom:14px;"><button class="btn btn-navy" onclick="openModal('m-ttype')">+ Nouvelle tâche type</button></div>
+    <div class="card"><table><thead><tr><th>#</th><th>Libellé</th><th>Périodicité</th><th>Priorité</th><th>Date prévue</th><th>Actions</th></tr></thead><tbody id="t-ttypes"></tbody></table></div>
+  </div>
+
+  <!-- VUE : UTILISATEURS -->
+  <div class="view" id="view-utilisateurs">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span>Paramétrage</span><span class="sep">/</span><span class="cur">Utilisateurs & Rôles</span></div>
+    <div class="fbar"><select class="fsel"><option value="">Tous profils</option><option>Administrateur</option><option>Expert-comptable</option><option>Sénior</option><option>Collaborateur</option><option>Accueil</option><option>Secrétaire</option></select><button class="btn btn-navy" onclick="openModal('m-user')" style="margin-left:auto;">+ Nouvel utilisateur</button></div>
+    <div class="card"><table><thead><tr><th>Nom</th><th>Profil</th><th>Email</th><th>Charge</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="t-users"></tbody></table></div>
+  </div>
+
+  <!-- VUE : ANNEES -->
+  <div class="view" id="view-annees">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Années de suivi</span></div>
+    <div class="fbar"><button class="btn btn-navy" onclick="openModal('m-annee')">+ Ouvrir nouvelle année</button></div>
+    <div id="annees-list"></div>
+  </div>
+
+  <!-- VUE : EXPORTS -->
+  <div class="view" id="view-exports">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Exports</span></div>
+    <div class="two-col">
+      <div class="card"><div class="ch"><span class="ctitle">Générer un export</span></div><div class="cb">
+        <div class="fg"><label>Type d'export</label><select><option>Missions</option><option>Tâches</option><option>Temps</option><option>Facturation</option><option>Rentabilité</option><option>Synthèse mensuelle</option><option>Synthèse annuelle</option></select></div>
+        <div class="frow"><div class="fg"><label>Année</label><select><option>2025</option><option>2024</option></select></div><div class="fg"><label>Mois</label><select><option value="">Tous</option><option>Janvier</option><option>Mars</option></select></div></div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-ok" onclick="showToast('Export Excel ✓','ok')">📊 Excel</button><button class="btn btn-out" onclick="showToast('Export CSV ✓','ok')">📄 CSV</button><button class="btn btn-out" onclick="showToast('Export PDF ✓','ok')">📑 PDF</button></div>
+      </div></div>
+      <div class="card"><div class="ch"><span class="ctitle">Synthèse 2025</span></div><div class="cb" id="export-synthese"></div></div>
+    </div>
+  </div>
+
+  <!-- VUE : PARAMETRAGE SYSTEME -->
+  <div class="view" id="view-parametrage">
+    <div class="bc"><span onclick="showView('taf')">🏠</span><span class="sep">/</span><span class="cur">Paramétrage système</span></div>
+    <div style="display:flex;gap:0;margin-bottom:20px;border-bottom:2px solid var(--border);">
+      <button class="ptab on" id="ptab-smtp" onclick="switchPTab('smtp')">✉️ SMTP</button>
+      <button class="ptab" id="ptab-alertes" onclick="switchPTab('alertes')">🔔 Alertes</button>
+      <button class="ptab" id="ptab-emails" onclick="switchPTab('emails')">📬 Emails</button>
+      <button class="ptab" id="ptab-logs" onclick="switchPTab('logs')">📋 Logs</button>
+      <button class="ptab" id="ptab-securite" onclick="switchPTab('securite')">🔒 Sécurité</button>
+      <button class="ptab" id="ptab-app" onclick="switchPTab('app')">🔧 Application</button>
+    </div>
+    <div id="psec-smtp"><div class="two-col"><div class="card"><div class="ch"><span class="ctitle">Configuration SMTP</span></div><div class="cb"><div class="smtp-choice"><div class="smtp-opt selected" id="smtp-sys-opt" onclick="selectSmtpMode('system')"><div class="smtp-opt-title">🏛️ SMTP Système</div><div class="smtp-opt-desc">Serveur partagé CabExpert</div><div class="smtp-opt-badge">Actif</div></div><div class="smtp-opt" id="smtp-own-opt" onclick="selectSmtpMode('own')"><div class="smtp-opt-title">⚙️ SMTP Propre</div><div class="smtp-opt-desc">Votre propre serveur SMTP</div><div class="smtp-opt-badge">Inactif</div></div></div><div class="smtp-custom-fields" id="smtp-custom-fields"><div class="frow"><div class="fg"><label>Serveur</label><input type="text" placeholder="smtp.votredomaine.ma"></div><div class="fg"><label>Port</label><input type="number" value="587"></div></div><div class="fg"><label>Email expéditeur</label><input type="email" placeholder="noreply@votrecabinet.ma"></div><button class="btn btn-navy" onclick="showToast('SMTP sauvegardé ✓','ok')">💾 Sauvegarder</button></div><div id="smtp-system-info"><div style="background:rgba(42,157,107,.07);border-radius:var(--r);padding:12px;border-left:3px solid var(--success);"><div style="font-weight:600;color:var(--success);">✅ SMTP système actif</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">smtp.cabexpert.io · Port 587 · TLS</div></div></div></div></div><div class="card"><div class="ch"><span class="ctitle">Emails automatiques</span></div><div class="cb" id="smtp-auto-list"></div></div></div></div>
+    <div id="psec-alertes" style="display:none;"><div class="card"><div class="ch"><span class="ctitle">Règles d'alertes automatiques</span></div><div class="cb" id="param-alertes-rules"></div></div></div>
+    <div id="psec-emails" style="display:none;"><div class="card"><table><thead><tr><th>Date</th><th>Destinataire</th><th>Objet</th><th>Type</th><th>Statut</th></tr></thead><tbody id="t-email-logs"></tbody></table></div></div>
+    <div id="psec-logs" style="display:none;"><div class="card"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Profil</th><th>Action</th><th>Élément</th><th>IP</th></tr></thead><tbody id="t-activity-logs"></tbody></table></div></div>
+    <div id="psec-securite" style="display:none;"><div class="two-col"><div class="card"><div class="ch"><span class="ctitle">Authentification & Sessions</span></div><div class="cb"><div class="fg"><label>Durée session (min)</label><input type="number" value="60"></div><div class="fg"><label>Tentatives max</label><input type="number" value="5"></div><div class="fg"><label>Complexité MDP</label><select><option>Standard</option><option>Fort</option></select></div><label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px;margin-bottom:10px;"><input type="checkbox" checked> 2FA activé</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px;margin-bottom:10px;"><input type="checkbox" checked> Journalisation</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px;margin-bottom:14px;"><input type="checkbox" checked> Protection CSRF</label><button class="btn btn-navy" onclick="showToast('Sécurité sauvegardée ✓','ok')">💾 Sauvegarder</button></div></div><div class="card"><div class="ch"><span class="ctitle">Permissions par rôle</span></div><div class="cb" id="param-permissions"></div></div></div></div>
+    <div id="psec-app" style="display:none;"><div class="two-col"><div class="card"><div class="ch"><span class="ctitle">Paramètres du cabinet</span></div><div class="cb"><div class="fg"><label>Nom du cabinet</label><input type="text" id="app-cab-name"></div><div class="fg"><label>Adresse</label><input type="text"></div><div class="frow"><div class="fg"><label>Téléphone</label><input type="tel"></div><div class="fg"><label>Email</label><input type="email"></div></div><div class="fg"><label>Devise</label><select><option>MAD</option><option>EUR</option></select></div><button class="btn btn-navy" onclick="showToast('Paramètres sauvegardés ✓','ok')">💾 Sauvegarder</button></div></div><div class="card"><div class="ch"><span class="ctitle">Performance & Pagination</span></div><div class="cb"><div class="fg"><label>Éléments par page</label><select><option>25</option><option>50</option><option>100</option></select></div><label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:10px;cursor:pointer;"><input type="checkbox" checked> Pagination automatique</label><label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px;cursor:pointer;"><input type="checkbox" checked> Index optimisés</label><button class="btn btn-navy" onclick="showToast('Performance sauvegardée ✓','ok')">💾 Sauvegarder</button></div></div></div></div>
+  </div>
+
+</div><!-- /content -->
+</main>
+</div><!-- /shell -->
+</div><!-- /screen-tenant-app -->
+
+<!-- MODALS -->
+<div class="moverlay" id="m-new-cabinet"><div class="pmodal">
+  <div class="mh"><div class="mtitle">🏢 Nouveau cabinet</div><button class="mclose" onclick="closeModal('m-new-cabinet')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Nom *</label><input type="text" id="nc-nom" placeholder="Cabinet Dupont"></div><div class="fg"><label>Sous-domaine *</label><input type="text" id="nc-slug" placeholder="cabinet-dupont"></div></div>
+    <div class="frow"><div class="fg"><label>Email admin *</label><input type="email" id="nc-email" placeholder="admin@cabinet.ma"></div><div class="fg"><label>Téléphone</label><input type="tel"></div></div>
+    <div class="frow"><div class="fg"><label>Plan</label><select id="nc-plan"><option value="starter">Starter</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select></div><div class="fg"><label>Statut</label><select id="nc-statut"><option>Essai (30 jours)</option><option>Actif</option></select></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-new-cabinet')">Annuler</button><button class="btn btn-navy" onclick="createCabinet()">🏢 Créer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-dossier"><div class="modal">
+  <div class="mh"><div class="mtitle">📁 Nouveau dossier</div><button class="mclose" onclick="closeModal('m-dossier')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Référence *</label><input type="text" placeholder="DOS-2025-00X"></div><div class="fg"><label>Raison sociale *</label><input type="text" placeholder="SARL / SA..."></div></div>
+    <div class="frow"><div class="fg"><label>Secteur</label><select><option>Commerce</option><option>Industrie</option><option>Services</option><option>BTP</option></select></div><div class="fg"><label>Responsable</label><select id="d-resp"></select></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-dossier')">Annuler</button><button class="btn btn-navy" onclick="saveDossier()">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-mission"><div class="modal">
+  <div class="mh"><div class="mtitle">📋 Nouvelle mission</div><button class="mclose" onclick="closeModal('m-mission')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Dossier</label><select id="ms-dos"></select></div><div class="fg"><label>Type</label><select id="ms-nat"></select></div></div>
+    <div class="frow"><div class="fg"><label>Assigné à</label><select id="ms-user"></select></div><div class="fg"><label>Deadline</label><input type="date" value="2025-03-31"></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-mission')">Annuler</button><button class="btn btn-navy" onclick="saveMission()">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-tache"><div class="modal">
+  <div class="mh"><div class="mtitle">✅ Nouvelle tâche</div><button class="mclose" onclick="closeModal('m-tache')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Tâche type</label><select id="tt-sel"><option value="">— Type —</option></select></div><div class="fg"><label>Assigné à</label><select id="tk-user"></select></div></div>
+    <div class="frow"><div class="fg"><label>Deadline</label><input type="date" value="2025-03-31"></div><div class="fg"><label>Périodicité</label><select><option>Ponctuelle</option><option>Mensuelle</option><option>Trimestrielle</option></select></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-tache')">Annuler</button><button class="btn btn-navy" onclick="saveTache()">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-user"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">👤 Nouvel utilisateur</div><button class="mclose" onclick="closeModal('m-user')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Nom complet *</label><input type="text" placeholder="Prénom NOM"></div><div class="fg"><label>Email *</label><input type="email" placeholder="prenom@cabinet.ma"></div></div>
+    <div class="frow"><div class="fg"><label>Profil *</label><select><option>Collaborateur</option><option>Sénior</option><option>Expert-comptable</option><option>Administrateur</option><option>Accueil</option><option>Secrétaire</option></select></div><div class="fg"><label>Agence</label><select><option>Siège – Casablanca</option><option>Agence Rabat</option></select></div></div>
+    <div class="fg"><label>Mot de passe *</label><input type="password" placeholder="Min. 8 caractères"></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-user')">Annuler</button><button class="btn btn-navy" onclick="saveUser()">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-nature"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">📌 Type de mission</div><button class="mclose" onclick="closeModal('m-nature')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Libellé *</label><input type="text" placeholder="Ex: Tenue comptable"></div>
+    <div class="frow"><div class="fg"><label>Périodicité</label><select><option>Mensuelle</option><option>Trimestrielle</option><option>Annuelle</option><option>Ponctuelle</option></select></div><div class="fg"><label>Priorité</label><select><option>Normale</option><option>Haute</option><option>Urgente</option></select></div></div>
+    <div class="frow"><div class="fg"><label>Délai cible (j)</label><input type="number" value="30"></div><div class="fg"><label>Date prévue</label><input type="date"></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-nature')">Annuler</button><button class="btn btn-navy" onclick="saveNature()">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-ttype"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">🗂️ Tâche type</div><button class="mclose" onclick="closeModal('m-ttype')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Libellé *</label><input type="text" placeholder="Ex: Collecte pièces"></div><div class="fg"><label>Ordre</label><input type="number" value="1" min="1"></div></div>
+    <div class="frow"><div class="fg"><label>Périodicité</label><select><option>Mensuelle</option><option>Trimestrielle</option></select></div><div class="fg"><label>Priorité</label><select><option>Normale</option><option>Haute</option><option>Urgente</option></select></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-ttype')">Annuler</button><button class="btn btn-navy" onclick="saveTtype()">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-frais-inline"><div class="modal" style="width:440px;">
+  <div class="mh"><div class="mtitle">💰 Ajouter un frais</div><button class="mclose" onclick="closeModal('m-frais-inline')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Date *</label><input type="date"></div><div class="fg"><label>Nature *</label><select><option>Transport</option><option>Repas</option><option>Fournitures</option><option>Autre</option></select></div></div>
+    <div class="fg"><label>Montant (MAD) *</label><input type="number" placeholder="0.00" step="0.01"></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-frais-inline')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-frais-inline');showToast('Frais ajouté ✓','ok')">💾 Ajouter</button></div>
+</div></div>
+
+<div class="moverlay" id="m-annee"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">📅 Ouvrir nouvelle année</div><button class="mclose" onclick="closeModal('m-annee')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Année *</label><input type="number" value="2026" min="2020" max="2040"></div>
+    <div class="fg"><label>Initialiser depuis</label><select><option>2025</option><option>2024</option><option>— Vide —</option></select></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-annee')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-annee');showToast('Année créée ✓','ok')">🚀 Créer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-timesheet"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">⏱️ Saisie de temps</div><button class="mclose" onclick="closeModal('m-timesheet')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Date *</label><input type="date"></div><div class="fg"><label>Durée (heures) *</label><input type="number" step="0.25" placeholder="2.5"></div></div>
+    <div class="frow"><div class="fg"><label>Dossier *</label><select><option>SARL Transport Atlas</option><option>SA Bâtiment Maghreb</option><option>SARL Agro Maroc</option></select></div><div class="fg"><label>Mission</label><select><option>Tenue comptable</option><option>Déclarations TVA</option></select></div></div>
+    <div class="fg"><label>Note</label><textarea rows="2" placeholder="Description du travail..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-timesheet')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-timesheet');showToast('Temps enregistré ✓','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-facture"><div class="modal">
+  <div class="mh"><div class="mtitle">📄 Nouvelle facture</div><button class="mclose" onclick="closeModal('m-facture')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Client *</label><select><option>SARL Transport Atlas</option><option>SA Bâtiment Maghreb</option><option>SARL Agro Maroc</option><option>GIE Commerce Sud</option></select></div><div class="fg"><label>N° Facture</label><input type="text" placeholder="Auto-généré"></div></div>
+    <div class="fg"><label>Objet *</label><input type="text" placeholder="Honoraires comptabilité Mars 2025"></div>
+    <div class="frow"><div class="fg"><label>Montant HT *</label><input type="number" placeholder="0.00"></div><div class="fg"><label>TVA %</label><select><option>20</option><option>14</option><option>10</option><option>0</option></select></div></div>
+    <div class="frow"><div class="fg"><label>Date facture</label><input type="date"></div><div class="fg"><label>Échéance</label><input type="date"></div></div>
+    <div class="fg"><label>Type</label><select><option>Mensuelle</option><option>Annuelle</option><option>Ponctuelle</option></select></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-facture')">Annuler</button><button class="btn btn-ok" onclick="closeModal('m-facture');showToast('Facture créée ✓','ok')">📄 Créer</button><button class="btn btn-navy" onclick="closeModal('m-facture');showToast('PDF généré ✓','ok')">📑 Créer & PDF</button></div>
+</div></div>
+
+<div class="moverlay" id="m-devis"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">📝 Nouveau devis</div><button class="mclose" onclick="closeModal('m-devis')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Client / Prospect *</label><select><option>SARL Transport Atlas</option><option>Prospect: ABC Conseil</option></select></div>
+    <div class="fg"><label>Objet *</label><input type="text" placeholder="Prestation comptable annuelle"></div>
+    <div class="frow"><div class="fg"><label>Montant HT</label><input type="number" placeholder="0.00"></div><div class="fg"><label>Validité (jours)</label><input type="number" value="30"></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-devis')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-devis');showToast('Devis créé ✓','ok')">📝 Créer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-upload"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">📤 Upload document</div><button class="mclose" onclick="closeModal('m-upload')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Dossier *</label><select><option>SARL Transport Atlas</option><option>SA Bâtiment Maghreb</option></select></div>
+    <div class="frow"><div class="fg"><label>Type</label><select><option>Facture</option><option>Relevé</option><option>Contrat</option><option>Bilan</option><option>Autre</option></select></div><div class="fg"><label>Année</label><select><option>2025</option><option>2024</option></select></div></div>
+    <div class="fg"><label>Fichier *</label><input type="file" accept=".pdf,.jpg,.png,.xlsx,.csv" style="padding:7px;"></div>
+    <div class="fg"><label>Description</label><input type="text" placeholder="Description du document"></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-upload')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-upload');showToast('Document uploadé ✓','ok')">📤 Uploader</button></div>
+</div></div>
+
+<div class="moverlay" id="m-echeance"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">📅 Nouvelle échéance fiscale</div><button class="mclose" onclick="closeModal('m-echeance')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Type *</label><select><option>TVA</option><option>CNSS</option><option>IS</option><option>IR</option><option>Autre</option></select></div><div class="fg"><label>Date *</label><input type="date"></div></div>
+    <div class="fg"><label>Obligation *</label><input type="text" placeholder="Ex: Déclaration TVA mensuelle"></div>
+    <div class="fg"><label>Dossiers concernés</label><select multiple style="height:80px;"><option>SARL Transport Atlas</option><option>SA Bâtiment Maghreb</option><option>SARL Agro Maroc</option></select></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-echeance')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-echeance');showToast('Échéance ajoutée ✓','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-piece"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">🧾 Ajouter pièce comptable</div><button class="mclose" onclick="closeModal('m-piece')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Type *</label><select><option>Facture achat</option><option>Facture vente</option><option>Relevé bancaire</option><option>Justificatif</option></select></div><div class="fg"><label>Dossier *</label><select><option>SARL Transport Atlas</option><option>SA Bâtiment Maghreb</option></select></div></div>
+    <div class="frow"><div class="fg"><label>Fournisseur/Client</label><input type="text"></div><div class="fg"><label>Montant</label><input type="number" step="0.01"></div></div>
+    <div class="fg"><label>Fichier *</label><input type="file" style="padding:7px;"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;"><input type="checkbox" checked> Activer OCR automatique</label>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-piece')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-piece');showToast('Pièce ajoutée – OCR en cours...','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-signature"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">✍️ Envoyer à signer</div><button class="mclose" onclick="closeModal('m-signature')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Document *</label><select><option>Bilan 2024 – SARL Transport Atlas</option><option>Contrat mission – SA Bâtiment Maghreb</option></select></div>
+    <div class="frow"><div class="fg"><label>Signataire *</label><input type="text" placeholder="Nom du signataire"></div><div class="fg"><label>Email *</label><input type="email" placeholder="signataire@email.ma"></div></div>
+    <div class="fg"><label>Message</label><textarea rows="2" placeholder="Merci de signer ce document..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-signature')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-signature');showToast('Document envoyé pour signature ✓','ok')">✍️ Envoyer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-template"><div class="modal">
+  <div class="mh"><div class="mtitle">🔄 Modèle de mission automatique</div><button class="mclose" onclick="closeModal('m-template')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Nom du modèle *</label><input type="text" placeholder="Ex: TVA Mensuelle"></div>
+    <div class="frow"><div class="fg"><label>Type de mission</label><select><option>Tenue comptable</option><option>Déclarations TVA</option><option>Gestion paie</option></select></div><div class="fg"><label>Périodicité</label><select><option>Mensuelle</option><option>Trimestrielle</option><option>Annuelle</option></select></div></div>
+    <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;margin-top:8px;">TÂCHES AUTOMATIQUES</div>
+    <div style="background:var(--cream);border-radius:var(--r);padding:10px;">
+      <div style="display:flex;gap:6px;margin-bottom:6px;"><input type="text" class="fsel" style="flex:1;width:auto;" placeholder="Collecte pièces"><input type="number" class="fsel" style="width:50px;" value="1" min="1" placeholder="Ordre"></div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;"><input type="text" class="fsel" style="flex:1;width:auto;" placeholder="Saisie comptable"><input type="number" class="fsel" style="width:50px;" value="2"></div>
+      <div style="display:flex;gap:6px;"><input type="text" class="fsel" style="flex:1;width:auto;" placeholder="Contrôle & dépôt"><input type="number" class="fsel" style="width:50px;" value="3"></div>
+    </div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-template')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-template');showToast('Modèle créé ✓','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-prospect"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">🎯 Nouveau prospect</div><button class="mclose" onclick="closeModal('m-prospect')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Entreprise *</label><input type="text" placeholder="Nom entreprise"></div><div class="fg"><label>Contact *</label><input type="text" placeholder="Nom du contact"></div></div>
+    <div class="frow"><div class="fg"><label>Email</label><input type="email"></div><div class="fg"><label>Téléphone</label><input type="tel"></div></div>
+    <div class="frow"><div class="fg"><label>Valeur estimée</label><input type="number" placeholder="MAD"></div><div class="fg"><label>Source</label><select><option>Recommandation</option><option>Site web</option><option>Prospection</option></select></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-prospect')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-prospect');showToast('Prospect ajouté ✓','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-agence"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">🏢 Nouvelle agence</div><button class="mclose" onclick="closeModal('m-agence')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Nom *</label><input type="text" placeholder="Agence Marrakech"></div><div class="fg"><label>Ville *</label><input type="text" placeholder="Marrakech"></div></div>
+    <div class="fg"><label>Adresse</label><input type="text"></div>
+    <div class="frow"><div class="fg"><label>Responsable</label><select><option>Karim Benali</option><option>Hassan Alaoui</option></select></div><div class="fg"><label>Téléphone</label><input type="tel"></div></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-agence')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-agence');showToast('Agence créée ✓','ok')">💾 Créer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-conge"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">🏖️ Demande de congé</div><button class="mclose" onclick="closeModal('m-conge')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Type</label><select><option>Congé annuel</option><option>Congé maladie</option><option>Congé sans solde</option><option>RTT</option></select></div>
+    <div class="frow"><div class="fg"><label>Du</label><input type="date"></div><div class="fg"><label>Au</label><input type="date"></div></div>
+    <div class="fg"><label>Motif</label><textarea rows="2"></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-conge')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-conge');showToast('Demande soumise ✓','ok')">📤 Soumettre</button></div>
+</div></div>
+
+<div class="moverlay" id="m-demande-piece"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">📋 Demande de pièces</div><button class="mclose" onclick="closeModal('m-demande-piece')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Client *</label><select><option>SARL Transport Atlas</option><option>SA Bâtiment Maghreb</option></select></div>
+    <div class="fg"><label>Pièces demandées *</label><textarea rows="3" placeholder="- Relevé bancaire Mars 2025&#10;- Factures achats Mars&#10;- Justificatifs TVA"></textarea></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin-top:8px;"><input type="checkbox" checked> Envoyer notification au client</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin-top:6px;"><input type="checkbox" checked> Activer relances automatiques</label>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-demande-piece')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-demande-piece');showToast('Demande envoyée ✓','ok')">📤 Envoyer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-rdv"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">📅 Nouveau rendez-vous</div><button class="mclose" onclick="closeModal('m-rdv')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Client/Visiteur *</label><input type="text" placeholder="Nom"></div><div class="fg"><label>Objet *</label><input type="text" placeholder="Motif du RDV"></div></div>
+    <div class="frow"><div class="fg"><label>Date</label><input type="date"></div><div class="fg"><label>Heure</label><input type="time"></div></div>
+    <div class="fg"><label>Reçu par</label><select><option>Expert-comptable</option><option>Karim Benali</option><option>Nadia Tahiri</option></select></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-rdv')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-rdv');showToast('RDV enregistré ✓','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-visiteur"><div class="modal" style="width:440px;">
+  <div class="mh"><div class="mtitle">🛎️ Enregistrer visite</div><button class="mclose" onclick="closeModal('m-visiteur')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Nom visiteur *</label><input type="text"></div>
+    <div class="fg"><label>Objet *</label><input type="text" placeholder="Dépôt documents / RDV / ..."></div>
+    <div class="fg"><label>Destinataire</label><select><option>Expert-comptable</option><option>Karim Benali</option><option>Nadia Tahiri</option></select></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-visiteur')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-visiteur');showToast('Visite enregistrée ✓','ok')">✓ Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-appel"><div class="modal" style="width:440px;">
+  <div class="mh"><div class="mtitle">📞 Enregistrer appel</div><button class="mclose" onclick="closeModal('m-appel')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>Appelant *</label><input type="text"></div>
+    <div class="fg"><label>Objet *</label><input type="text"></div>
+    <div class="fg"><label>Destinataire</label><select><option>Expert-comptable</option><option>Karim Benali</option></select></div>
+    <div class="fg"><label>Note</label><textarea rows="2"></textarea></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-appel')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-appel');showToast('Appel enregistré ✓','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div class="moverlay" id="m-courrier"><div class="modal" style="width:480px;">
+  <div class="mh"><div class="mtitle">✉️ Nouveau courrier</div><button class="mclose" onclick="closeModal('m-courrier')">✕</button></div>
+  <div class="mb">
+    <div class="frow"><div class="fg"><label>Type *</label><select><option>Entrant</option><option>Sortant</option></select></div><div class="fg"><label>Date</label><input type="date"></div></div>
+    <div class="fg"><label>Expéditeur / Destinataire *</label><input type="text"></div>
+    <div class="fg"><label>Objet *</label><input type="text"></div>
+    <div class="fg"><label>Document joint</label><input type="file" style="padding:7px;"></div>
+  </div>
+  <div class="mf"><button class="btn btn-out" onclick="closeModal('m-courrier')">Annuler</button><button class="btn btn-navy" onclick="closeModal('m-courrier');showToast('Courrier enregistré ✓','ok')">💾 Enregistrer</button></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CABEXPERT V4 – DONNÉES & LOGIQUE
+// ══════════════════════════════════════════════════════════════
+
+const TODAY = new Date();
+const TODAY_STR = TODAY.toISOString().split('T')[0];
+const fmtDate = d => new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+// ── CABINETS ────────────────────────────────────────────────
+const CABINETS = [
+  {id:1,nom:'Fiduciaire Atlas & Associés',slug:'atlas-associes',plan:'enterprise',statut:'Actif',couleur:'#0f1e36',emoji:'🏛️',pays:'Maroc',ville:'Casablanca',email:'admin@atlas-associes.ma',smtp:'system',dossiers:47,utilisateurs:12,missions:124,anneeActive:2025,dateCreation:'2023-01-15',expiration:null,
+    users:[
+      {id:1,nom:'Administrateur',profil:'Administrateur',email:'admin@atlas.ma',charge:0,statut:'Actif',initials:'AD'},
+      {id:2,nom:'Karim Benali',profil:'Sénior',email:'k.benali@atlas.ma',charge:78,statut:'Actif',initials:'KB'},
+      {id:3,nom:'Nadia Tahiri',profil:'Collaborateur',email:'n.tahiri@atlas.ma',charge:62,statut:'Actif',initials:'NT'},
+      {id:4,nom:'Youssef Idrissi',profil:'Collaborateur',email:'y.idrissi@atlas.ma',charge:45,statut:'Actif',initials:'YI'},
+      {id:5,nom:'Fatima Zahra Ouali',profil:'Expert-comptable',email:'fz.ouali@atlas.ma',charge:88,statut:'Actif',initials:'FO'},
+      {id:6,nom:'Sara El Amrani',profil:'Accueil',email:'s.elamrani@atlas.ma',charge:30,statut:'Actif',initials:'SE'},
+      {id:7,nom:'Leila Mansouri',profil:'Secrétaire',email:'l.mansouri@atlas.ma',charge:55,statut:'Actif',initials:'LM'},
+    ]
+  },
+  {id:2,nom:'Cabinet Expertise Sud',slug:'expertise-sud',plan:'pro',statut:'Actif',couleur:'#1a5276',emoji:'📊',pays:'Maroc',ville:'Marrakech',email:'admin@expertise-sud.ma',smtp:'own',dossiers:28,utilisateurs:6,missions:73,anneeActive:2025,dateCreation:'2023-09-01',expiration:null,
+    users:[{id:1,nom:'Administrateur',profil:'Administrateur',email:'admin@exp-sud.ma',charge:0,statut:'Actif',initials:'AD'},{id:2,nom:'Hassan Alaoui',profil:'Sénior',email:'h.alaoui@exp-sud.ma',charge:70,statut:'Actif',initials:'HA'},{id:3,nom:'Sara Benkirane',profil:'Collaborateur',email:'s.benkirane@exp-sud.ma',charge:55,statut:'Actif',initials:'SB'}]
+  },
+  {id:3,nom:'COMPTA PRO Rabat',slug:'compta-pro-rabat',plan:'starter',statut:'Essai',couleur:'#117a65',emoji:'💼',pays:'Maroc',ville:'Rabat',email:'admin@compta-pro.ma',smtp:'system',dossiers:12,utilisateurs:3,missions:31,anneeActive:2025,dateCreation:'2025-02-20',expiration:'2025-03-20',
+    users:[{id:1,nom:'Administrateur',profil:'Administrateur',email:'admin@compta-pro.ma',charge:0,statut:'Actif',initials:'AD'},{id:2,nom:'Omar Tazi',profil:'Sénior',email:'o.tazi@compta-pro.ma',charge:60,statut:'Actif',initials:'OT'}]
+  },
+  {id:4,nom:'BM Audit & Conseil',slug:'bm-audit',plan:'pro',statut:'Suspendu',couleur:'#6e2f8a',emoji:'🔍',pays:'Maroc',ville:'Fès',email:'admin@bm-audit.ma',smtp:'own',dossiers:35,utilisateurs:8,missions:0,anneeActive:2025,dateCreation:'2022-06-10',expiration:'2025-03-01',
+    users:[{id:1,nom:'Administrateur',profil:'Administrateur',email:'admin@bm-audit.ma',charge:0,statut:'Actif',initials:'AD'}]
+  },
+];
+
+const PLAT_LOGS = [
+  {date:'2025-03-14 10:30',action:'Connexion Super-Admin',cabinet:'—',detail:'Session ouverte',ip:'41.248.12.5'},
+  {date:'2025-03-14 09:15',action:'Création cabinet',cabinet:'COMPTA PRO Rabat',detail:'Plan Starter',ip:'41.248.12.5'},
+  {date:'2025-03-13 16:45',action:'Suspension cabinet',cabinet:'BM Audit & Conseil',detail:'Facture impayée',ip:'41.248.12.5'},
+  {date:'2025-03-12 11:00',action:'SMTP modifié',cabinet:'Cabinet Expertise Sud',detail:'Passage SMTP propre',ip:'197.230.44.2'},
+  {date:'2025-03-10 08:30',action:'Upgrade plan',cabinet:'Fiduciaire Atlas',detail:'Starter → Enterprise',ip:'41.248.12.5'},
+];
+
+let CURRENT_CABINET = null;
+let TENANT_ROLE = 'admin';
+
+// ── DONNÉES TENANT ────────────────────────────────────────────
+const TD = {
+  dossiers:[
+    {id:1,ref:'DOS-2025-001',nom:'SARL Transport Atlas',secteur:'Transport',resp:'Karim Benali',missions:4,statut:'Actif'},
+    {id:2,ref:'DOS-2025-002',nom:'SA Bâtiment Maghreb',secteur:'BTP',resp:'Nadia Tahiri',missions:3,statut:'Actif'},
+    {id:3,ref:'DOS-2025-003',nom:'SARL Agro Maroc',secteur:'Agriculture',resp:'Karim Benali',missions:5,statut:'Actif'},
+    {id:4,ref:'DOS-2025-004',nom:'GIE Commerce Sud',secteur:'Commerce',resp:'Youssef Idrissi',missions:2,statut:'Actif'},
+  ],
+  natures:[
+    {id:1,libelle:'Tenue comptable',periodicite:'Mensuelle',priorite:'Haute',delai:15,datePrevue:'2025-03-31'},
+    {id:2,libelle:'Déclarations TVA',periodicite:'Mensuelle',priorite:'Urgente',delai:5,datePrevue:'2025-03-20'},
+    {id:3,libelle:'Gestion de la paie',periodicite:'Mensuelle',priorite:'Haute',delai:10,datePrevue:'2025-03-25'},
+    {id:4,libelle:'Bilan annuel',periodicite:'Annuelle',priorite:'Urgente',delai:60,datePrevue:''},
+  ],
+  ttypes:[
+    {id:1,libelle:'Collecte pièces',ordre:1,periodicite:'Mensuelle',priorite:'Haute',datePrevue:'2025-03-05'},
+    {id:2,libelle:'Saisie comptable',ordre:2,periodicite:'Mensuelle',priorite:'Haute',datePrevue:'2025-03-15'},
+    {id:3,libelle:'Rapprochement bancaire',ordre:3,periodicite:'Mensuelle',priorite:'Normale',datePrevue:'2025-03-20'},
+    {id:4,libelle:'Contrôle TVA',ordre:4,periodicite:'Mensuelle',priorite:'Urgente',datePrevue:'2025-03-18'},
+    {id:5,libelle:'Dépôt déclaration',ordre:5,periodicite:'Mensuelle',priorite:'Urgente',datePrevue:'2025-03-20'},
+  ],
+  missions:[
+    {id:1,dos_id:1,dos:'SARL Transport Atlas',nature:'Tenue comptable',annee:2025,mois:'Mars',user:'Karim Benali',deadline:'2025-03-31',av:65,statut:'En cours'},
+    {id:2,dos_id:2,dos:'SA Bâtiment Maghreb',nature:'Déclarations TVA',annee:2025,mois:'Mars',user:'Nadia Tahiri',deadline:'2025-03-20',av:90,statut:'En cours'},
+    {id:3,dos_id:3,dos:'SARL Agro Maroc',nature:'Bilan annuel',annee:2025,mois:'',user:'Karim Benali',deadline:'2025-06-30',av:20,statut:'Ouvert'},
+    {id:4,dos_id:1,dos:'SARL Transport Atlas',nature:'Gestion de la paie',annee:2025,mois:'Mars',user:'Nadia Tahiri',deadline:'2025-03-10',av:100,statut:'Terminé'},
+    {id:5,dos_id:4,dos:'GIE Commerce Sud',nature:'Tenue comptable',annee:2025,mois:'Mars',user:'Youssef Idrissi',deadline:'2025-03-05',av:45,statut:'Bloqué'},
+  ],
+  taches:[
+    {id:1,mis_id:1,mission:'Tenue comptable – Mars',tache:'Collecte pièces',user:'Karim Benali',deadline:'2025-03-05',av:100,periodicite:'Mensuelle',statut:'Terminé'},
+    {id:2,mis_id:1,mission:'Tenue comptable – Mars',tache:'Saisie comptable',user:'Nadia Tahiri',deadline:'2025-03-15',av:70,periodicite:'Mensuelle',statut:'En cours'},
+    {id:3,mis_id:1,mission:'Tenue comptable – Mars',tache:'Rapprochement bancaire',user:'Karim Benali',deadline:'2025-03-20',av:30,periodicite:'Mensuelle',statut:'Ouvert'},
+    {id:4,mis_id:2,mission:'Déclarations TVA – Mars',tache:'Contrôle TVA',user:'Nadia Tahiri',deadline:'2025-03-18',av:90,periodicite:'Mensuelle',statut:'En cours'},
+    {id:5,mis_id:2,mission:'Déclarations TVA – Mars',tache:'Dépôt déclaration',user:'Nadia Tahiri',deadline:'2025-03-20',av:0,periodicite:'Mensuelle',statut:'Ouvert'},
+    {id:6,mis_id:5,mission:'Tenue comptable GIE',tache:'Revue dossier',user:'Youssef Idrissi',deadline:'2025-03-05',av:45,periodicite:'Mensuelle',statut:'Bloqué'},
+  ],
+  alertes:[
+    {type:'r',titre:'Mission en retard',desc:'Tenue comptable – GIE Commerce Sud – Deadline dépassée',date:'Il y a 9 jours'},
+    {type:'w',titre:'Deadline proche',desc:'Déclarations TVA – SA Bâtiment Maghreb – Échéance le 20/03',date:'Dans 6 jours'},
+    {type:'r',titre:'Tâche bloquée',desc:'Revue dossier – Youssef Idrissi signale un blocage',date:'Il y a 2 jours'},
+    {type:'i',titre:'Tâches récurrentes ouvertes',desc:'5 tâches mensuelles ouvertes pour Avril 2025',date:"Aujourd'hui"},
+  ],
+  annees:[{annee:2023,statut:'Clôturée',missions:340,dossiers:42},{annee:2024,statut:'Clôturée',missions:412,dossiers:45},{annee:2025,statut:'Ouverte',missions:124,dossiers:47}],
+  fraisTache:{1:[{date:'2025-03-04',nature:'Transport',montant:350,commentaire:'Déplacement'}],2:[{date:'2025-03-10',nature:'Repas',montant:180,commentaire:'Réunion'}]},
+  emailLogs:[
+    {date:'2025-03-14 09:15',dest:'k.benali@atlas.ma',objet:'Nouvelle mission assignée',type:'Mission',statut:'Envoyé'},
+    {date:'2025-03-13 16:30',dest:'n.tahiri@atlas.ma',objet:'Deadline proche – TVA Mars',type:'Alerte',statut:'Envoyé'},
+  ],
+  activityLogs:[
+    {date:'2025-03-14 14:22',user:'Karim Benali',profil:'Sénior',action:'Modification',element:'Avancement Saisie → 70%',ip:'192.168.1.12'},
+    {date:'2025-03-14 09:15',user:'Administrateur',profil:'Admin',action:'Affectation',element:'Mission assignée à Karim',ip:'192.168.1.1'},
+    {date:'2025-03-13 17:40',user:'Nadia Tahiri',profil:'Collaborateur',action:'Modification',element:'TVA Mars → 90%',ip:'192.168.1.25'},
+  ],
+  // TIMESHEET
+  timesheet:[
+    {id:1,date:'2025-03-14',dossier:'SARL Transport Atlas',mission:'Tenue comptable',user:'Karim Benali',duree:3.5,note:'Saisie Mars'},
+    {id:2,date:'2025-03-14',dossier:'SA Bâtiment Maghreb',mission:'Déclarations TVA',user:'Nadia Tahiri',duree:2.0,note:'Contrôle TVA'},
+    {id:3,date:'2025-03-13',dossier:'SARL Transport Atlas',mission:'Tenue comptable',user:'Karim Benali',duree:4.0,note:'Rapprochement'},
+    {id:4,date:'2025-03-13',dossier:'SARL Agro Maroc',mission:'Bilan annuel',user:'Karim Benali',duree:2.5,note:'Revue pièces'},
+    {id:5,date:'2025-03-12',dossier:'GIE Commerce Sud',mission:'Tenue comptable',user:'Youssef Idrissi',duree:3.0,note:'Collecte pièces'},
+    {id:6,date:'2025-03-12',dossier:'SA Bâtiment Maghreb',mission:'Déclarations TVA',user:'Nadia Tahiri',duree:4.5,note:'Préparation TVA'},
+  ],
+  // FACTURATION
+  factures:[
+    {id:1,num:'FAC-2025-001',client:'SARL Transport Atlas',objet:'Tenue comptable T1 2025',montant:15000,date:'2025-03-01',echeance:'2025-03-31',statut:'En attente'},
+    {id:2,num:'FAC-2025-002',client:'SA Bâtiment Maghreb',objet:'Déclarations TVA T1',montant:8500,date:'2025-02-01',echeance:'2025-02-28',statut:'Impayée'},
+    {id:3,num:'FAC-2025-003',client:'SARL Agro Maroc',objet:'Honoraires comptabilité Fév.',montant:12000,date:'2025-02-15',echeance:'2025-03-15',statut:'Payée'},
+    {id:4,num:'FAC-2025-004',client:'GIE Commerce Sud',objet:'Tenue comptable Mars',montant:6500,date:'2025-03-10',echeance:'2025-04-10',statut:'En attente'},
+  ],
+  devis:[
+    {id:1,num:'DEV-2025-001',client:'ABC Conseil (prospect)',objet:'Prestation comptable annuelle',montant:45000,date:'2025-03-05',validite:'2025-04-05',statut:'En attente'},
+    {id:2,num:'DEV-2025-002',client:'SARL Transport Atlas',objet:'Mission audit interne',montant:25000,date:'2025-02-20',validite:'2025-03-20',statut:'Accepté'},
+  ],
+  paiements:[
+    {date:'2025-03-01',facture:'FAC-2025-003',client:'SARL Agro Maroc',montant:12000,mode:'Virement',ref:'VIR-20250301-001'},
+    {date:'2025-02-15',facture:'FAC-2024-012',client:'SARL Transport Atlas',montant:15000,mode:'Chèque',ref:'CHQ-003456'},
+  ],
+  // GED
+  documents:[
+    {id:1,nom:'Bilan_2024_Transport_Atlas.pdf',dossier:'SARL Transport Atlas',type:'PDF',taille:'2.4 MB',date:'2025-03-10',version:2},
+    {id:2,nom:'TVA_Mars_2025_Batiment.xlsx',dossier:'SA Bâtiment Maghreb',type:'Excel',taille:'890 KB',date:'2025-03-12',version:1},
+    {id:3,nom:'RB_Fevrier_2025_Agro.pdf',dossier:'SARL Agro Maroc',type:'PDF',taille:'1.1 MB',date:'2025-03-08',version:1},
+    {id:4,nom:'Contrat_GIE_Commerce.pdf',dossier:'GIE Commerce Sud',type:'PDF',taille:'450 KB',date:'2025-01-15',version:3},
+    {id:5,nom:'Factures_Achat_Mars.pdf',dossier:'SARL Transport Atlas',type:'PDF',taille:'3.2 MB',date:'2025-03-14',version:1},
+  ],
+  // CALENDRIER FISCAL
+  echeances:[
+    {date:'2025-03-20',type:'TVA',obligation:'Déclaration TVA mensuelle (Février)',statut:'A faire'},
+    {date:'2025-03-28',type:'CNSS',obligation:'Déclaration CNSS mensuelle',statut:'A faire'},
+    {date:'2025-03-31',type:'IS',obligation:'1er acompte IS 2025',statut:'A faire'},
+    {date:'2025-04-20',type:'TVA',obligation:'Déclaration TVA mensuelle (Mars)',statut:'Planifié'},
+    {date:'2025-04-28',type:'CNSS',obligation:'Déclaration CNSS Mars',statut:'Planifié'},
+    {date:'2025-04-30',type:'IR',obligation:'Déclaration IR annuelle',statut:'Planifié'},
+    {date:'2025-06-30',type:'IS',obligation:'2ème acompte IS 2025',statut:'Planifié'},
+  ],
+  // PIECES COMPTABLES
+  pieces:[
+    {id:1,num:'PC-001',type:'Facture achat',fournisseur:'Maroc Telecom',date:'2025-03-10',montant:1250,dossier:'SARL Transport Atlas',ocr:'Validé'},
+    {id:2,num:'PC-002',type:'Facture achat',fournisseur:'ONEE',date:'2025-03-08',montant:3400,dossier:'SA Bâtiment Maghreb',ocr:'Validé'},
+    {id:3,num:'PC-003',type:'Facture vente',fournisseur:'Client XYZ',date:'2025-03-12',montant:8000,dossier:'SARL Transport Atlas',ocr:'En cours'},
+    {id:4,num:'PC-004',type:'Relevé bancaire',fournisseur:'Banque Populaire',date:'2025-03-01',montant:0,dossier:'SARL Agro Maroc',ocr:'Validé'},
+    {id:5,num:'PC-005',type:'Justificatif',fournisseur:'Frais déplacement',date:'2025-03-14',montant:350,dossier:'SARL Transport Atlas',ocr:'Suggestion'},
+  ],
+  // SIGNATURES
+  signatures:[
+    {id:1,document:'Bilan 2024',client:'SARL Transport Atlas',signataire:'M. Ahmed Atlas',date:'2025-03-10',statut:'Signé'},
+    {id:2,document:'Contrat mission 2025',client:'SA Bâtiment Maghreb',signataire:'Mme Fatima Maghreb',date:'2025-03-12',statut:'En attente'},
+    {id:3,document:'Lettre de mission',client:'GIE Commerce Sud',signataire:'M. Omar Commerce',date:'2025-03-05',statut:'En attente'},
+    {id:4,document:'Attestation TVA',client:'SARL Agro Maroc',signataire:'M. Hassan Agro',date:'2025-02-20',statut:'Expiré'},
+  ],
+  // AGENCES
+  agences:[
+    {id:1,nom:'Siège – Casablanca',ville:'Casablanca',responsable:'Administrateur',collaborateurs:8,dossiers:32,ca:85000,statut:'Actif',couleur:'#0f1e36'},
+    {id:2,nom:'Agence Rabat',ville:'Rabat',responsable:'Karim Benali',collaborateurs:3,dossiers:10,ca:28000,statut:'Actif',couleur:'#1a5276'},
+    {id:3,nom:'Agence Marrakech',ville:'Marrakech',responsable:'Hassan Alaoui',collaborateurs:2,dossiers:5,ca:12400,statut:'Actif',couleur:'#117a65'},
+  ],
+  // SAUVEGARDES
+  backups:[
+    {id:1,date:'2025-03-14 02:00',type:'Quotidienne',taille:'2.4 GB',statut:'Succès',duree:'4 min'},
+    {id:2,date:'2025-03-13 02:00',type:'Quotidienne',taille:'2.3 GB',statut:'Succès',duree:'3 min'},
+    {id:3,date:'2025-03-09 03:00',type:'Hebdomadaire',taille:'2.4 GB',statut:'Succès',duree:'6 min'},
+    {id:4,date:'2025-03-01 04:00',type:'Mensuelle',taille:'2.2 GB',statut:'Succès',duree:'8 min'},
+    {id:5,date:'2025-02-28 02:00',type:'Quotidienne',taille:'2.1 GB',statut:'Erreur',duree:'—'},
+  ],
+  // CRM
+  prospects:[
+    {id:1,entreprise:'ABC Conseil',contact:'Ahmed Berrada',etape:'Négociation',valeur:45000,source:'Recommandation',derniere:'2025-03-12'},
+    {id:2,entreprise:'Tech Solutions SARL',contact:'Sara Filali',etape:'Qualification',valeur:18000,source:'Site web',derniere:'2025-03-10'},
+    {id:3,entreprise:'Import Export Global',contact:'Omar Ziani',etape:'Devis envoyé',valeur:32000,source:'Prospection',derniere:'2025-03-08'},
+    {id:4,entreprise:'Maroc Digital',contact:'Leila Bahri',etape:'Premier contact',valeur:15000,source:'Salon professionnel',derniere:'2025-03-14'},
+  ],
+  // WORKFLOW VALIDATION
+  workflows:[
+    {id:1,document:'Bilan 2024 – Transport Atlas',dossier:'SARL Transport Atlas',soumis_par:'Nadia Tahiri',date:'2025-03-13',etape:'Sénior'},
+    {id:2,document:'Déclaration TVA Mars – Bâtiment',dossier:'SA Bâtiment Maghreb',soumis_par:'Nadia Tahiri',date:'2025-03-14',etape:'Collaborateur'},
+    {id:3,document:'Contrat mission – Agro Maroc',dossier:'SARL Agro Maroc',soumis_par:'Karim Benali',date:'2025-03-10',etape:'Expert'},
+  ],
+  // DEMANDES PIECES
+  demandePieces:[
+    {id:1,client:'SARL Transport Atlas',piece:'Relevé bancaire Mars 2025',demande:'2025-03-10',statut:'Demandé',relances:1},
+    {id:2,client:'SA Bâtiment Maghreb',piece:'Factures achats Mars',demande:'2025-03-08',statut:'Reçu',relances:0},
+    {id:3,client:'SARL Agro Maroc',piece:'Justificatifs TVA',demande:'2025-03-12',statut:'Incomplet',relances:2},
+    {id:4,client:'GIE Commerce Sud',piece:'Relevés bancaires Q1',demande:'2025-03-01',statut:'Demandé',relances:3},
+  ],
+  // NOTIFICATIONS
+  notifications:[
+    {id:1,type:'danger',titre:'Mission en retard',desc:'GIE Commerce Sud – Tenue comptable Mars dépassée de 9 jours',time:'Il y a 2h',read:false},
+    {id:2,type:'warn',titre:'Deadline proche',desc:'TVA Mars – SA Bâtiment Maghreb dans 6 jours',time:'Il y a 4h',read:false},
+    {id:3,type:'info',titre:'Document signé',desc:'Bilan 2024 Transport Atlas signé par le client',time:'Hier',read:false},
+    {id:4,type:'success',titre:'Paiement reçu',desc:'SARL Agro Maroc – 12 000 MAD reçu par virement',time:'Hier',read:true},
+    {id:5,type:'info',titre:'Nouveau document',desc:'Factures achat Mars déposées par Transport Atlas',time:'Il y a 2 jours',read:true},
+    {id:6,type:'warn',titre:'Relance automatique',desc:'3ème relance envoyée à GIE Commerce Sud pour pièces manquantes',time:'Il y a 3 jours',read:true},
+  ],
+  // CONGES
+  conges:[
+    {id:1,user:'Karim Benali',type:'Congé annuel',du:'2025-04-07',au:'2025-04-11',jours:5,statut:'Approuvé'},
+    {id:2,user:'Nadia Tahiri',type:'RTT',du:'2025-03-21',au:'2025-03-21',jours:1,statut:'En attente'},
+    {id:3,user:'Youssef Idrissi',type:'Congé maladie',du:'2025-03-03',au:'2025-03-04',jours:2,statut:'Approuvé'},
+  ],
+  // RENTABILITE
+  rentabilite:[
+    {dossier:'SARL Transport Atlas',honoraires:42000,heures:185,cout:37000,marge:5000,pct:12},
+    {dossier:'SA Bâtiment Maghreb',honoraires:35400,heures:142,cout:28400,marge:7000,pct:20},
+    {dossier:'SARL Agro Maroc',honoraires:30000,heures:98,cout:19600,marge:10400,pct:35},
+    {dossier:'GIE Commerce Sud',honoraires:18000,heures:62,cout:12400,marge:5600,pct:31},
+  ],
+  // AUTOMATISATION TEMPLATES
+  autoTemplates:[
+    {id:1,nom:'TVA Mensuelle',mission:'Déclarations TVA',periodicite:'Mensuelle',taches:['Collecte pièces TVA','Contrôle TVA','Préparation déclaration','Dépôt déclaration'],actif:true},
+    {id:2,nom:'Comptabilité Mensuelle',mission:'Tenue comptable',periodicite:'Mensuelle',taches:['Collecte pièces','Saisie comptable','Rapprochement bancaire','Contrôle & validation'],actif:true},
+    {id:3,nom:'Paie Mensuelle',mission:'Gestion de la paie',periodicite:'Mensuelle',taches:['Collecte éléments variables','Calcul paie','Édition bulletins','Déclarations sociales'],actif:false},
+  ],
+};
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION & ROLES
+// ══════════════════════════════════════════════════════════════
+const NAVS = {
+  admin:[
+    {s:'Pilotage',items:[
+      {id:'taf',icon:'⚡',lbl:'Mes tâches'},{id:'suivi',icon:'📈',lbl:'Suivi travaux'},{id:'affectation',icon:'🎯',lbl:'Affectation'},
+      {id:'dashboard',icon:'📊',lbl:'Tableau de bord'},{id:'pilotage',icon:'🎛️',lbl:'Pilotage cabinet'},
+    ]},
+    {s:'Métier',items:[
+      {id:'timesheet',icon:'⏱️',lbl:'Gestion des temps'},{id:'facturation',icon:'💰',lbl:'Facturation'},
+      {id:'calendrier',icon:'📅',lbl:'Calendrier fiscal'},{id:'pieces',icon:'🧾',lbl:'Pièces comptables'},
+      {id:'rentabilite',icon:'📉',lbl:'Rentabilité'},{id:'demande-pieces',icon:'📋',lbl:'Demande pièces'},
+    ]},
+    {s:'Documents',items:[
+      {id:'ged',icon:'📂',lbl:'GED Documents'},{id:'signature',icon:'✍️',lbl:'Signature électronique'},
+      {id:'workflow',icon:'🔄',lbl:'Workflow validation'},
+    ]},
+    {s:'Relations',items:[
+      {id:'portail-client',icon:'🏢',lbl:'Portail client'},{id:'crm',icon:'🎯',lbl:'CRM Prospects'},
+      {id:'notifications',icon:'🔔',lbl:'Notifications',badge:3},
+    ]},
+    {s:'Paramétrage',items:[
+      {id:'dossiers',icon:'📁',lbl:'Dossiers clients'},{id:'param-missions',icon:'📋',lbl:'Types missions'},
+      {id:'param-taches',icon:'✅',lbl:'Types tâches'},{id:'utilisateurs',icon:'👥',lbl:'Utilisateurs'},
+      {id:'automatisation',icon:'🤖',lbl:'Automatisation'},{id:'agences',icon:'🏢',lbl:'Multi-agences'},
+    ]},
+    {s:'Système',items:[
+      {id:'rh',icon:'🧑‍💼',lbl:'RH'},{id:'annees',icon:'📅',lbl:'Années'},
+      {id:'exports',icon:'📤',lbl:'Exports'},{id:'api',icon:'🔗',lbl:'API & Intégrations'},
+      {id:'sauvegardes',icon:'💾',lbl:'Sauvegardes'},{id:'parametrage',icon:'⚙️',lbl:'Paramétrage'},
+    ]},
+  ],
+  expert:[
+    {s:'Pilotage',items:[{id:'taf',icon:'⚡',lbl:'Mes tâches'},{id:'suivi',icon:'📈',lbl:'Suivi travaux'},{id:'dashboard',icon:'📊',lbl:'Tableau de bord'},{id:'pilotage',icon:'🎛️',lbl:'Pilotage cabinet'}]},
+    {s:'Métier',items:[{id:'timesheet',icon:'⏱️',lbl:'Gestion des temps'},{id:'facturation',icon:'💰',lbl:'Facturation'},{id:'calendrier',icon:'📅',lbl:'Calendrier fiscal'},{id:'rentabilite',icon:'📉',lbl:'Rentabilité'},{id:'workflow',icon:'🔄',lbl:'Validation'}]},
+    {s:'Relations',items:[{id:'portail-client',icon:'🏢',lbl:'Portail client'},{id:'crm',icon:'🎯',lbl:'CRM'},{id:'notifications',icon:'🔔',lbl:'Notifications',badge:2}]},
+    {s:'Documents',items:[{id:'ged',icon:'📂',lbl:'GED'},{id:'signature',icon:'✍️',lbl:'Signatures'}]},
+  ],
+  senior:[
+    {s:'Pilotage',items:[{id:'taf',icon:'⚡',lbl:'Mes tâches'},{id:'suivi',icon:'📈',lbl:'Suivi travaux'},{id:'affectation',icon:'🎯',lbl:'Affectation équipe'},{id:'dashboard',icon:'📊',lbl:'Tableau de bord'}]},
+    {s:'Métier',items:[{id:'timesheet',icon:'⏱️',lbl:'Gestion des temps'},{id:'calendrier',icon:'📅',lbl:'Calendrier fiscal'},{id:'demande-pieces',icon:'📋',lbl:'Demande pièces'},{id:'workflow',icon:'🔄',lbl:'Validation'}]},
+    {s:'Documents',items:[{id:'ged',icon:'📂',lbl:'GED'},{id:'dossiers',icon:'📁',lbl:'Mes dossiers'},{id:'notifications',icon:'🔔',lbl:'Notifications',badge:2}]},
+  ],
+  collab:[
+    {s:'Mon travail',items:[{id:'taf',icon:'⚡',lbl:'Mes tâches'},{id:'suivi',icon:'📈',lbl:'Suivi travaux'},{id:'timesheet',icon:'⏱️',lbl:'Mes temps'}]},
+    {s:'Documents',items:[{id:'ged',icon:'📂',lbl:'Documents'},{id:'demande-pieces',icon:'📋',lbl:'Demande pièces'},{id:'notifications',icon:'🔔',lbl:'Notifications',badge:1}]},
+  ],
+  accueil:[
+    {s:'Accueil',items:[{id:'accueil',icon:'🛎️',lbl:'Tableau de bord accueil'}]},
+    {s:'Actions',items:[{id:'dossiers',icon:'📁',lbl:'Dossiers clients'},{id:'ged',icon:'📂',lbl:'Déposer document'},{id:'notifications',icon:'🔔',lbl:'Notifications'}]},
+  ],
+  secretaire:[
+    {s:'Bureau',items:[{id:'secretaire',icon:'📋',lbl:'Mon bureau'},{id:'dossiers',icon:'📁',lbl:'Dossiers clients'}]},
+    {s:'Actions',items:[{id:'signature',icon:'✍️',lbl:'Suivi signatures'},{id:'demande-pieces',icon:'📋',lbl:'Relances clients'},{id:'ged',icon:'📂',lbl:'Documents'},{id:'notifications',icon:'🔔',lbl:'Notifications'}]},
+  ],
+  client:[
+    {s:'Mon espace',items:[{id:'portail-client',icon:'🏠',lbl:'Mon portail'},{id:'notifications',icon:'🔔',lbl:'Notifications'}]},
+  ],
+  rh:[
+    {s:'RH',items:[{id:'rh',icon:'🧑‍💼',lbl:'Ressources humaines'},{id:'utilisateurs',icon:'👥',lbl:'Collaborateurs'}]},
+    {s:'Divers',items:[{id:'notifications',icon:'🔔',lbl:'Notifications'}]},
+  ],
+};
+
+const VTITLES={'taf':'Mes tâches à faire','suivi':'Suivi des travaux','affectation':'Affectation','dashboard':'Tableau de bord','alertes':'Alertes','dossiers':'Dossiers clients','param-missions':'Types de missions','param-taches':'Types de tâches','utilisateurs':'Utilisateurs & Rôles','annees':'Années de suivi','exports':'Exports','parametrage':'Paramétrage système','timesheet':'Gestion des temps','facturation':'Facturation','portail-client':'Portail client','ged':'GED – Documents','calendrier':'Calendrier fiscal','pieces':'Pièces comptables','rentabilite':'Rentabilité des dossiers','automatisation':'Automatisation','notifications':'Notifications','api':'API & Intégrations','signature':'Signature électronique','agences':'Multi-agences','sauvegardes':'Sauvegardes','crm':'CRM – Prospects','workflow':'Workflow de validation','pilotage':'Pilotage du cabinet','rh':'Ressources humaines','demande-pieces':'Demandes de pièces','accueil':'Portail Accueil','secretaire':'Portail Secrétaire'};
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION ECRANS
+// ══════════════════════════════════════════════════════════════
+function showScreen(id){['screen-platform-login','screen-platform','screen-tenant-login','screen-tenant-app'].forEach(s=>{document.getElementById(s).style.display=s===id?(s==='screen-platform'||s==='screen-tenant-app'?'block':'flex'):'none';});}
+function loginPlatform(){showScreen('screen-platform');populatePlatform();}
+function logoutPlatform(){showScreen('screen-platform-login');}
+function backToPlatform(){showScreen('screen-platform');populatePlatform();}
+
+function populatePlatform(){
+  const tD=CABINETS.reduce((s,c)=>s+c.dossiers,0),tM=CABINETS.reduce((s,c)=>s+c.missions,0),tU=CABINETS.reduce((s,c)=>s+c.utilisateurs,0);
+  document.getElementById('plat-stats').innerHTML=`<div class="plat-stat c1"><div class="ps-val">${CABINETS.length}</div><div class="ps-lbl">Cabinets</div><div class="ps-ico">🏢</div></div><div class="plat-stat c2"><div class="ps-val">${CABINETS.filter(c=>c.statut==='Actif').length}</div><div class="ps-lbl">Actifs</div><div class="ps-ico">✅</div></div><div class="plat-stat c3"><div class="ps-val">${tU}</div><div class="ps-lbl">Utilisateurs</div><div class="ps-ico">👥</div></div><div class="plat-stat c4"><div class="ps-val">${tM}</div><div class="ps-lbl">Missions</div><div class="ps-ico">📋</div></div>`;
+  document.getElementById('cabinets-grid').innerHTML=CABINETS.map(c=>`<div class="cabinet-card" onclick="openCabinetFromPlatform(${c.id})"><div class="cc-head"><div class="cc-logo" style="background:${c.couleur};">${c.emoji}</div><div><div class="cc-name">${c.nom}</div><div class="cc-plan"><span class="plan-badge plan-${c.plan}">${c.plan}</span> ${c.ville}</div></div></div><div class="cc-body"><div class="cc-stats"><div class="cc-stat"><div class="cc-stat-val">${c.dossiers}</div><div class="cc-stat-lbl">Dossiers</div></div><div class="cc-stat"><div class="cc-stat-val">${c.utilisateurs}</div><div class="cc-stat-lbl">Utilisateurs</div></div><div class="cc-stat"><div class="cc-stat-val">${c.missions}</div><div class="cc-stat-lbl">Missions</div></div></div></div><div class="cc-foot"><div style="font-size:12px;"><span class="cc-status-dot ${c.statut==='Actif'?'on':c.statut==='Essai'?'trial':'off'}"></span>${c.statut}</div><div class="cc-actions" onclick="event.stopPropagation();"><button class="btn btn-xs btn-navy" onclick="openCabinetFromPlatform(${c.id})">🚀 Ouvrir</button><button class="btn btn-xs btn-out" style="${c.statut==='Actif'?'color:var(--danger);':'color:var(--success);'}" onclick="${c.statut==='Actif'?`suspendCabinet(${c.id})`:`activateCabinet(${c.id})`}">${c.statut==='Actif'?'🔒':'🔓'}</button></div></div></div>`).join('');
+  document.getElementById('plat-logs').innerHTML=PLAT_LOGS.map(l=>`<tr><td style="font-size:12px;">${l.date}</td><td>${l.action}</td><td style="color:var(--muted);">${l.cabinet}</td><td>${l.detail}</td><td style="font-size:11px;font-family:monospace;color:var(--muted);">${l.ip}</td></tr>`).join('');
+}
+function openCabinetFromPlatform(id){CURRENT_CABINET=CABINETS.find(c=>c.id===id);showTenantLogin(id);}
+
+// ── TENANT LOGIN ──────────────────────────────────────────
+let currentTenantId=null,currentTRole='admin';
+function showTenantLogin(id){
+  currentTenantId=id;const cab=id?CABINETS.find(c=>c.id===id):null;showScreen('screen-tenant-login');
+  const bg=document.getElementById('tl-left-bg');
+  if(cab){bg.style.background=`linear-gradient(135deg,${cab.couleur}ee,${cab.couleur}aa)`;document.getElementById('tl-cabinet-name').textContent=cab.emoji+' '+cab.nom;document.getElementById('tl-cabinet-desc').textContent=`${cab.ville}, ${cab.pays} · Plan ${cab.plan}`;document.getElementById('tl-right-sub').textContent='Accédez à '+cab.nom;document.getElementById('tl-cabinet-stats').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">${[{v:cab.dossiers,l:'Dossiers'},{v:cab.utilisateurs,l:'Utilisateurs'},{v:cab.missions,l:'Missions'}].map(s=>`<div style="text-align:center;background:rgba(255,255,255,.1);border-radius:8px;padding:10px;"><div style="font-family:'DM Serif Display',serif;font-size:20px;color:#fff;">${s.v}</div><div style="font-size:10px;color:rgba(255,255,255,.5);">${s.l}</div></div>`).join('')}</div>`;document.getElementById('t-email').value=`admin@${cab.slug}.ma`;}
+  else{bg.style.background='linear-gradient(135deg,#0f1e36,#1a2f4e)';document.getElementById('tl-cabinet-name').textContent='🏢 CabExpert';document.getElementById('tl-cabinet-desc').textContent='Connexion cabinet';document.getElementById('tl-cabinet-stats').innerHTML='';document.getElementById('t-email').value='';}
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('on'));document.querySelector('.role-tab').classList.add('on');currentTRole='admin';
+}
+function setTRole(role,el){currentTRole=role;document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');document.getElementById('t-email').value=role+'@'+(CURRENT_CABINET?.slug||'cabinet')+'.ma';}
+function loginTenant(){
+  TENANT_ROLE=currentTRole;
+  if(!CURRENT_CABINET&&CABINETS.length>0)CURRENT_CABINET=CABINETS[0];
+  showScreen('screen-tenant-app');setupTenantApp();
+}
+function logoutTenant(){if(CURRENT_CABINET)showScreen('screen-platform');else showScreen('screen-platform-login');CURRENT_CABINET=null;}
+
+// ── TENANT APP SETUP ────────────────────────────────────────
+function setupTenantApp(){
+  const cab=CURRENT_CABINET;
+  document.getElementById('sb-cabinet-name').textContent=cab?.nom?.toUpperCase()||'CABINET';
+  document.getElementById('btn-switch-cabinet').style.display='inline-flex';
+  const roleNames={admin:'Administrateur',expert:'Expert-comptable',senior:'Sénior',collab:'Collaborateur',accueil:'Personnel d\'accueil',secretaire:'Secrétaire',client:'Client',rh:'Responsable RH'};
+  const colors={admin:'var(--gold)',expert:'var(--purple)',senior:'#2475b0',collab:'#2a9d6b',accueil:'#e08b09',secretaire:'#c0392b',client:'var(--navy)',rh:'#1a5276'};
+  const uName=TENANT_ROLE==='admin'?'Administrateur':TENANT_ROLE==='client'?'Client – Transport Atlas':cab?.users?.find(u=>u.profil===roleNames[TENANT_ROLE])?.nom||roleNames[TENANT_ROLE];
+  document.getElementById('u-nm').textContent=uName;
+  document.getElementById('u-rl').textContent=roleNames[TENANT_ROLE];
+  document.getElementById('u-av').textContent=uName[0];
+  document.getElementById('u-av').style.background=colors[TENANT_ROLE]||'var(--gold)';
+  buildNav();populateTenantAll();
+  const firstView=TENANT_ROLE==='accueil'?'accueil':TENANT_ROLE==='secretaire'?'secretaire':TENANT_ROLE==='client'?'portail-client':'taf';
+  showView(firstView);
+  if(cab?.smtp==='own')selectSmtpMode('own');
+  const appN=document.getElementById('app-cab-name');if(appN)appN.value=cab?.nom||'';
+}
+
+function buildNav(){
+  const nav=document.getElementById('sb-nav'),cfg=NAVS[TENANT_ROLE]||NAVS.admin;
+  nav.innerHTML=cfg.map(sec=>`<div class="ns"><div class="ns-title">${sec.s}</div>${sec.items.map(i=>`<div class="ni" id="ni-${i.id}" onclick="showView('${i.id}')"><span class="icon">${i.icon}</span><span>${i.lbl}</span>${i.badge?`<span class="badge">${i.badge}</span>`:''}</div>`).join('')}</div>`).join('');
+}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const v=document.getElementById('view-'+id);if(v)v.classList.add('on');
+  const n=document.getElementById('ni-'+id);if(n)n.classList.add('on');
+  document.getElementById('p-title').textContent=VTITLES[id]||id;
+}
+
+// ══════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════
+function bg(s){const m={'Actif':'ok','En cours':'info','Terminé':'ok','En attente':'warn','Ouvert':'info','Bloqué':'bad','Inactif':'warn','Clôturée':'navy','Ouverte':'ok','Haute':'warn','Urgente':'bad','Normale':'gray','Mensuelle':'gold','Trimestrielle':'info','Annuelle':'navy','Ponctuelle':'gray','Sénior':'gold','Collaborateur':'info','Administrateur':'navy','Expert-comptable':'purple','Accueil':'warn','Secrétaire':'bad','Suspendu':'bad','Essai':'warn','Payée':'ok','Impayée':'bad','Signé':'ok','Expiré':'bad','Demandé':'warn','Reçu':'ok','Incomplet':'bad','Validé':'ok','En cours':'info','Suggestion':'gold','Approuvé':'ok','Négociation':'info','Qualification':'warn','Devis envoyé':'gold','Premier contact':'gray','Succès':'ok','Erreur':'bad','A faire':'warn','Planifié':'info','Accepté':'ok'};return `<span class="bg bg-${m[s]||'gray'}">${s}</span>`;}
+function prog(pct){const c=pct>=80?'g':pct>=50?'b':pct>=25?'o':'r';return `<div style="display:flex;align-items:center;gap:7px;"><div class="prog" style="flex:1;min-width:70px"><div class="pbar ${c}" style="width:${pct}%"></div></div><span style="font-size:11px;color:var(--muted);width:28px;">${pct}%</span></div>`;}
+function visibleDossiers(){if(TENANT_ROLE==='admin'||TENANT_ROLE==='expert')return TD.dossiers;if(TENANT_ROLE==='senior')return TD.dossiers.slice(0,3);return TD.dossiers.slice(0,1);}
+function tenantUsers(){return CURRENT_CABINET?.users||[];}
+function filterTable(tbodyId,val,colIdx){document.querySelectorAll('#'+tbodyId+' tr').forEach(r=>{if(!val)r.style.display='';else{const cells=r.querySelectorAll('td');r.style.display=cells[colIdx]?.textContent.includes(val)?'':'none';}});}
+function globalSearch(q){if(!q){document.querySelectorAll('tr').forEach(r=>r.style.display='');return;}document.querySelectorAll('table tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
+
+// ══════════════════════════════════════════════════════════════
+// POPULATE ALL
+// ══════════════════════════════════════════════════════════════
+function populateTenantAll(){
+  populateTAF();populateDashboard();populateSuiviDossiers();populateDossiers();populateNatures();populateTTypes();
+  populateUsers();populateAlertes();populateAnnees();populateAffectation();populateExports();populateParametrage();
+  populateTimesheet();populateFacturation();populatePortailClient();populateGED();populateCalendrier();
+  populatePieces();populateRentabilite();populateAutomatisation();populateNotifications();populateAPI();
+  populateSignatures();populateAgences();populateSauvegardes();populateCRM();populateWorkflow();
+  populatePilotage();populateRH();populateDemandePieces();populateAccueil();populateSecretaire();
+  fillSelects();
+}
+
+// ── TAF ──────────────────────────────────────────────────
+function populateTAF(){
+  document.getElementById('taf-date').textContent=TODAY.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const myTaches=TD.taches.filter(t=>TENANT_ROLE==='admin'||TENANT_ROLE==='expert'||(TENANT_ROLE==='senior'&&['Karim Benali','Nadia Tahiri'].includes(t.user))||(TENANT_ROLE==='collab'&&t.user==='Nadia Tahiri'));
+  const retard=[],todayT=[],proche=[];
+  myTaches.forEach(t=>{if(t.statut==='Terminé')return;const dl=new Date(t.deadline),diff=Math.ceil((dl-TODAY)/(864e5));if(diff<0)retard.push({...t,diff});else if(diff===0)todayT.push({...t,diff});else if(diff<=5)proche.push({...t,diff});});
+  const item=(t,cls,dl)=>`<div class="taf-item ${cls}" onclick="goToTache(${t.id})"><div class="taf-item-name">${t.tache}</div><div class="taf-item-meta">${t.mission.split('–')[0].trim()}</div><div class="taf-item-dl ${cls==='retard'?'r':'w'}">${dl}</div></div>`;
+  document.getElementById('taf-retard').innerHTML=retard.length?retard.map(t=>item(t,'retard',Math.abs(t.diff)+'j retard')).join(''):'<div style="font-size:11px;color:rgba(255,255,255,.3);padding:8px;">Aucun retard</div>';
+  document.getElementById('taf-today').innerHTML=todayT.length?todayT.map(t=>item(t,'today',"Aujourd'hui")).join(''):'<div style="font-size:11px;color:rgba(255,255,255,.3);padding:8px;">Rien aujourd\'hui</div>';
+  document.getElementById('taf-proche').innerHTML=proche.length?proche.map(t=>item(t,'proche','Dans '+t.diff+'j')).join(''):'<div style="font-size:11px;color:rgba(255,255,255,.3);padding:8px;">Aucune échéance</div>';
+  document.getElementById('taf-missions').innerHTML=TD.missions.filter(m=>m.statut!=='Terminé').slice(0,4).map(m=>`<tr><td><strong>${m.dos}</strong></td><td>${m.nature}${m.mois?' – '+m.mois:''}</td><td style="min-width:100px">${prog(m.av)}</td><td>${bg(m.statut)}</td></tr>`).join('');
+  document.getElementById('taf-activite').innerHTML=`<div class="tl"><div class="tl-item"><div class="tl-dot ok"></div><div class="tl-body"><div class="tl-name">Collecte pièces – Terminée</div><div class="tl-meta">Tenue comptable Mars · Il y a 2h</div></div></div><div class="tl-item"><div class="tl-dot b"></div><div class="tl-body"><div class="tl-name">TVA Mars → 90%</div><div class="tl-meta">Hier 16:30</div></div></div><div class="tl-item"><div class="tl-dot w"></div><div class="tl-body"><div class="tl-name">Blocage – GIE Commerce</div><div class="tl-meta">12/03/2025</div></div></div></div>`;
+}
+function goToTache(id){const t=TD.taches.find(x=>x.id===id);if(!t)return;const m=TD.missions.find(x=>x.id===t.mis_id);if(!m)return;SW.dos_id=m.dos_id;SW.mis_id=m.id;SW.tache_id=t.id;document.getElementById('suivi-dos-label').textContent=m.dos;document.getElementById('suivi-dos2').textContent=m.dos;document.getElementById('suivi-mis-label').textContent=m.nature+(m.mois?' – '+m.mois:'');document.getElementById('suivi-dos3').textContent=m.dos;document.getElementById('suivi-mis2').textContent=m.nature+(m.mois?' – '+m.mois:'');document.getElementById('suivi-tache-label').textContent=t.tache;renderStep4(t,m);setWS(4);showView('suivi');}
+
+// ── DASHBOARD ────────────────────────────────────────────
+function populateDashboard(){
+  const vD=visibleDossiers(),vM=TD.missions.filter(m=>vD.find(d=>d.id===m.dos_id)),vT=TD.taches.filter(t=>vM.find(m=>m.id===t.mis_id));
+  const retCnt=vT.filter(t=>t.statut!=='Terminé'&&new Date(t.deadline)<TODAY).length;
+  document.getElementById('dash-stats').innerHTML=`<div class="scard c-gold"><div class="sval">${vD.filter(d=>d.statut==='Actif').length}</div><div class="slbl">Dossiers actifs</div><div class="sico">📁</div></div><div class="scard c-info"><div class="sval">${vM.filter(m=>['En cours','Ouvert'].includes(m.statut)).length}</div><div class="slbl">Missions en cours</div><div class="sico">📋</div></div><div class="scard c-warn"><div class="sval">${retCnt}</div><div class="slbl">Tâches en retard</div><div class="sico">⚠️</div></div><div class="scard c-bad"><div class="sval">${TD.alertes.length}</div><div class="slbl">Alertes</div><div class="sico">🔔</div></div>`;
+  document.getElementById('dash-charge').innerHTML=tenantUsers().filter(u=>u.profil!=='Administrateur').map(u=>`<div class="cb-wrap"><div class="cb-lbl"><span>${u.nom}</span><span>${u.charge}%</span></div><div class="cb-track"><div class="cb-fill" style="width:${u.charge}%;background:${u.charge>80?'var(--danger)':u.charge>60?'var(--warn)':'var(--success)'};border-radius:10px;"></div></div></div>`).join('');
+  document.getElementById('dash-alertes').innerHTML=TD.alertes.slice(0,3).map(a=>`<div class="al-item ${a.type}" style="margin-bottom:6px;"><span style="font-size:14px;">${a.type==='r'?'🔴':a.type==='w'?'🟡':'🔵'}</span><div class="al-text"><div class="al-name">${a.titre}</div><div style="font-size:11px;color:var(--muted);">${a.date}</div></div></div>`).join('');
+  document.getElementById('dash-dossiers').innerHTML=vD.filter(d=>d.statut==='Actif').map(d=>{const ms=TD.missions.filter(m=>m.dos_id===d.id&&m.statut!=='Terminé').length;const tk=TD.taches.filter(t=>TD.missions.find(m=>m.dos_id===d.id&&m.id===t.mis_id)&&t.statut!=='Terminé'&&new Date(t.deadline)<TODAY).length;const av=Math.round(TD.missions.filter(m=>m.dos_id===d.id).reduce((s,m)=>s+m.av,0)/(d.missions||1));return `<tr><td><strong>${d.nom}</strong></td><td><span class="chip">📋 ${ms}</span></td><td>${tk>0?`<span class="bg bg-bad">⚠ ${tk}</span>`:'<span class="bg bg-ok">0</span>'}</td><td style="min-width:120px">${prog(av||0)}</td><td>${d.resp}</td></tr>`;}).join('');
+}
+
+// ── SUIVI ────────────────────────────────────────────────
+let SW={step:1,dos_id:null,mis_id:null,tache_id:null};
+function populateSuiviDossiers(){const t=document.getElementById('suivi-dossiers');if(!t)return;t.innerHTML=visibleDossiers().map(d=>`<tr><td><code>${d.ref}</code></td><td><strong>${d.nom}</strong></td><td>${d.secteur}</td><td>${d.resp}</td><td><span class="chip">📋 ${d.missions}</span></td><td>${bg(d.statut)}</td><td><button class="btn btn-sm btn-navy" onclick="selectDossier(${d.id},'${d.nom.replace(/'/g,"\\'")}')">Sélectionner →</button></td></tr>`).join('');}
+function filterSuiviDossiers(q){document.querySelectorAll('#suivi-dossiers tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
+function selectDossier(id,nom){SW.dos_id=id;document.getElementById('suivi-dos-label').textContent=nom;renderMissions(id);setWS(2);}
+function renderMissions(did){const ms=TD.missions.filter(m=>m.dos_id===did);document.getElementById('suivi-missions').innerHTML=ms.length?ms.map(m=>`<tr><td><strong>${m.nature}</strong></td><td><span class="chip">📅 ${m.annee}${m.mois?' – '+m.mois:''}</span></td><td>${m.user}</td><td style="color:${new Date(m.deadline)<TODAY&&m.statut!=='Terminé'?'var(--danger)':'inherit'}">${m.deadline}</td><td style="min-width:100px">${prog(m.av)}</td><td>${bg(m.statut)}</td><td><button class="btn btn-xs btn-navy" onclick="selectMission(${m.id},'${(m.nature+(m.mois?' – '+m.mois:'')).replace(/'/g,"\\'")}')">Tâches →</button></td></tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="ei">📋</div><p>Aucune mission</p></div></td></tr>`;}
+function selectMission(id,nom){SW.mis_id=id;document.getElementById('suivi-dos2').textContent=document.getElementById('suivi-dos-label').textContent;document.getElementById('suivi-mis-label').textContent=nom;renderTaches(id);setWS(3);}
+function renderTaches(mid){const tks=TD.taches.filter(t=>t.mis_id===mid);document.getElementById('suivi-taches').innerHTML=tks.length?tks.map(t=>`<tr><td><span class="chip">#${t.id}</span></td><td><strong>${t.tache}</strong></td><td>${t.user}</td><td style="color:${new Date(t.deadline)<TODAY&&t.statut!=='Terminé'?'var(--danger)':'inherit'}">${t.deadline}</td><td style="min-width:100px">${prog(t.av)}</td><td><span class="rec-tag">🔄 ${t.periodicite}</span></td><td>${bg(t.statut)}</td><td><button class="btn btn-xs btn-navy" onclick="selectTache(${t.id},'${t.tache.replace(/'/g,"\\'")}')">Mise à jour →</button></td></tr>`).join(''):`<tr><td colspan="8"><div class="empty"><div class="ei">✅</div><p>Aucune tâche</p></div></td></tr>`;}
+function selectTache(id,nom){SW.tache_id=id;const t=TD.taches.find(x=>x.id===id);document.getElementById('suivi-dos3').textContent=document.getElementById('suivi-dos-label').textContent;document.getElementById('suivi-mis2').textContent=document.getElementById('suivi-mis-label').textContent;document.getElementById('suivi-tache-label').textContent=nom;renderStep4(t);setWS(4);}
+function renderStep4(t){const sv=document.getElementById('sv-statut');if(sv)sv.value=t.statut;const rng=document.getElementById('sv-range');if(rng){rng.value=t.av;document.getElementById('sv-pct-lbl').textContent=t.av+'%';}const fl=document.getElementById('frais-list-suivi');const frais=TD.fraisTache[t.id]||[];fl.innerHTML=frais.length?frais.map(f=>`<div class="frais-row"><div class="fr-label"><strong>${f.nature}</strong><div style="font-size:11px;color:var(--muted);">${f.date} · ${f.commentaire}</div></div><div class="fr-mt">${f.montant} MAD</div></div>`).join('')+'<div style="font-size:12px;color:var(--muted);padding:4px 0;">Total : <strong>'+frais.reduce((s,f)=>s+f.montant,0)+' MAD</strong></div>':'<div style="font-size:12px;color:var(--muted);padding:8px 0;">Aucun frais.</div>';document.getElementById('sv-historique').innerHTML=`<div class="tl-item"><div class="tl-dot ${t.statut==='Terminé'?'ok':t.statut==='Bloqué'?'r':'b'}"></div><div class="tl-body"><div class="tl-name">${t.statut} – ${t.av}%</div><div class="tl-meta">${t.user} · 10/03/2025</div></div></div><div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-name">Ouvert – 0%</div><div class="tl-meta">${t.user} · 01/03/2025</div></div></div>`;}
+function setWS(n){SW.step=n;for(let i=1;i<=4;i++){const el=document.getElementById('ws'+i);el.classList.remove('on','done');if(i<n)el.classList.add('done');else if(i===n)el.classList.add('on');}for(let i=1;i<=4;i++){const p=document.getElementById('swp'+i);if(p)p.style.display=i===n?'block':'none';}}
+
+// ── AFFECTATION ──────────────────────────────────────────
+function populateAffectation(){const c=document.getElementById('affec-content');if(!c)return;const vD=visibleDossiers();c.innerHTML=`<div style="background:rgba(15,30,54,.04);border-radius:var(--r);padding:12px 16px;margin-bottom:14px;font-size:12.5px;"><strong>📌 Ordre :</strong> Dossier → Mission → Tâche</div><div style="display:flex;gap:8px;margin-bottom:18px;">${TENANT_ROLE==='admin'?'<button class="btn btn-navy" onclick="showToast(\'Affecter dossier\',\'info\')">📁 Dossier</button>':''}<button class="btn btn-navy" onclick="showToast('Affecter mission','info')">📋 Mission</button><button class="btn btn-navy" onclick="showToast('Affecter tâche','info')">✅ Tâche</button></div><div class="card"><div class="ch"><span class="ctitle">Affectations actives</span></div><table><thead><tr><th>Type</th><th>Élément</th><th>Dossier</th><th>Assigné à</th><th>Deadline</th><th>Statut</th></tr></thead><tbody>${TD.missions.filter(m=>vD.find(d=>d.id===m.dos_id)&&m.statut!=='Terminé').map(m=>`<tr><td><span class="bg bg-info">📋 Mission</span></td><td><strong>${m.nature}${m.mois?' – '+m.mois:''}</strong></td><td style="font-size:12px;color:var(--muted);">${m.dos}</td><td>${m.user}</td><td style="font-size:12px;">${m.deadline}</td><td>${bg(m.statut)}</td></tr>`).join('')}</tbody></table></div>`;}
+
+// ── DOSSIERS, NATURES, TTYPES, USERS ─────────────────────
+function populateDossiers(){const t=document.getElementById('t-dossiers');if(!t)return;t.innerHTML=visibleDossiers().map(d=>`<tr><td><code>${d.ref}</code></td><td><strong>${d.nom}</strong></td><td>${d.secteur}</td><td>${d.resp}</td><td><span class="chip">📋 ${d.missions}</span></td><td>${bg(d.statut)}</td><td><button class="btn btn-xs btn-navy" onclick="showToast('Dossier ouvert','info')">📂</button><button class="ico-btn" style="margin-left:4px;" onclick="showToast('Modifier','info')">✏️</button></td></tr>`).join('');}
+function populateNatures(){const t=document.getElementById('t-natures');if(!t)return;t.innerHTML=TD.natures.map(n=>`<tr><td><strong>${n.libelle}</strong></td><td><span class="rec-tag">🔄 ${n.periodicite}</span></td><td>${bg(n.priorite)}</td><td>${n.delai} j</td><td style="font-size:12px;color:var(--muted);">${n.datePrevue||'—'}</td><td><button class="ico-btn" onclick="showToast('Modifier','info')">✏️</button><button class="ico-btn" onclick="showToast('Supprimé','err')">🗑️</button></td></tr>`).join('');}
+function populateTTypes(){const t=document.getElementById('t-ttypes');if(!t)return;t.innerHTML=TD.ttypes.map(tt=>`<tr><td><span class="chip">#${tt.ordre}</span></td><td><strong>${tt.libelle}</strong></td><td><span class="rec-tag">🔄 ${tt.periodicite}</span></td><td>${bg(tt.priorite)}</td><td style="font-size:12px;color:var(--muted);">${tt.datePrevue||'—'}</td><td><button class="ico-btn" onclick="showToast('Modifier','info')">✏️</button><button class="ico-btn" onclick="showToast('Supprimé','err')">🗑️</button></td></tr>`).join('');}
+function populateUsers(){const t=document.getElementById('t-users');if(!t)return;t.innerHTML=tenantUsers().map(u=>`<tr><td><div style="display:flex;align-items:center;gap:8px;"><div style="width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;">${u.initials}</div><strong>${u.nom}</strong></div></td><td>${bg(u.profil)}</td><td style="font-size:12px;color:var(--muted);">${u.email}</td><td style="min-width:100px">${prog(u.charge)}</td><td>${bg(u.statut)}</td><td><button class="ico-btn" onclick="showToast('Profil','info')">👁️</button><button class="ico-btn" onclick="showToast('Modifier','info')">✏️</button></td></tr>`).join('');}
+function populateAlertes(){const al=document.getElementById('alertes-list');if(!al)return;al.innerHTML=TD.alertes.map(a=>`<div class="al-item ${a.type}" onclick="this.style.opacity='.4';showToast('Lu','info')"><span style="font-size:16px;flex-shrink:0;">${a.type==='r'?'🔴':a.type==='w'?'🟡':'🔵'}</span><div class="al-text" style="flex:1"><div class="al-name">${a.titre}</div><div class="al-desc">${a.desc}</div></div><div class="al-date">${a.date}</div><button class="ico-btn" onclick="event.stopPropagation();this.closest('.al-item').remove();" style="margin-left:8px;">✕</button></div>`).join('');}
+function populateAnnees(){const al=document.getElementById('annees-list');if(!al)return;al.innerHTML=TD.annees.map(a=>`<div class="card" style="margin-bottom:12px;"><div class="ch"><div style="display:flex;align-items:center;gap:10px;"><span style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--navy);">${a.annee}</span>${bg(a.statut)}${a.annee===2025?'<span class="bg bg-gold">Active</span>':''}</div><div style="display:flex;gap:7px;">${a.statut==='Ouverte'?'<button class="btn btn-sm btn-out" onclick="showToast(\'Clôture\',\'ok\')">🔒 Clôturer</button>':''}<button class="btn btn-sm btn-out" onclick="showToast('Consulter','info')">👁️</button></div></div><div class="cb"><div style="display:flex;gap:24px;"><div class="df"><div class="dl">Dossiers</div><div class="dv"><strong>${a.dossiers}</strong></div></div><div class="df"><div class="dl">Missions</div><div class="dv"><strong>${a.missions}</strong></div></div></div></div></div>`).join('');}
+function populateExports(){const s=document.getElementById('export-synthese');if(!s)return;s.innerHTML=`<div class="cb-wrap"><div class="cb-lbl"><span>Terminées</span><span>48%</span></div><div class="cb-track"><div class="cb-fill" style="width:48%;background:var(--success);border-radius:10px;"></div></div></div><div class="cb-wrap"><div class="cb-lbl"><span>En cours</span><span>36%</span></div><div class="cb-track"><div class="cb-fill" style="width:36%;background:var(--info);border-radius:10px;"></div></div></div><div class="cb-wrap"><div class="cb-lbl"><span>En retard</span><span>10%</span></div><div class="cb-track"><div class="cb-fill" style="width:10%;background:var(--danger);border-radius:10px;"></div></div></div><hr class="divider"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Total honoraires</span><strong>125 400 MAD</strong></div>`;}
+
+// ── NEW MODULE POPULATES ─────────────────────────────────
+
+// TIMESHEET
+let tsRunning=false,tsSeconds=0,tsInterval=null;
+function populateTimesheet(){
+  const t=document.getElementById('t-timesheet');if(!t)return;
+  const todayH=TD.timesheet.filter(e=>e.date===TODAY_STR).reduce((s,e)=>s+e.duree,0);
+  document.getElementById('ts-total-today').textContent=Math.floor(todayH)+'h'+String(Math.round((todayH%1)*60)).padStart(2,'0');
+  const weekH=TD.timesheet.reduce((s,e)=>s+e.duree,0);
+  document.getElementById('ts-total-week').textContent=Math.floor(weekH)+'h'+String(Math.round((weekH%1)*60)).padStart(2,'0');
+  document.getElementById('ts-total-month').textContent=Math.floor(weekH)+'h'+String(Math.round((weekH%1)*60)).padStart(2,'0');
+  t.innerHTML=TD.timesheet.map(e=>`<tr><td style="font-size:12px;">${e.date}</td><td><strong>${e.dossier}</strong></td><td>${e.mission}</td><td><strong>${e.duree}h</strong></td><td style="font-size:12px;color:var(--muted);">${e.note}</td><td><button class="ico-btn" onclick="showToast('Modifier','info')">✏️</button></td></tr>`).join('');
+  // By mission
+  const byMis={};TD.timesheet.forEach(e=>{byMis[e.mission]=(byMis[e.mission]||0)+e.duree;});
+  document.getElementById('ts-by-mission').innerHTML=Object.entries(byMis).map(([m,h])=>`<div class="cb-wrap"><div class="cb-lbl"><span>${m}</span><span>${h}h</span></div><div class="cb-track"><div class="cb-fill" style="width:${Math.min(h/10*100,100)}%;background:var(--info);border-radius:10px;"></div></div></div>`).join('');
+  // By user
+  const byUser={};TD.timesheet.forEach(e=>{byUser[e.user]=(byUser[e.user]||0)+e.duree;});
+  document.getElementById('ts-by-user').innerHTML=Object.entries(byUser).map(([u,h])=>`<div class="cb-wrap"><div class="cb-lbl"><span>${u}</span><span>${h}h</span></div><div class="cb-track"><div class="cb-fill" style="width:${Math.min(h/20*100,100)}%;background:var(--success);border-radius:10px;"></div></div></div>`).join('');
+}
+function tsToggle(){
+  if(!tsRunning){tsRunning=true;document.getElementById('ts-start-btn').textContent='⏸ Pause';document.getElementById('ts-stop-btn').style.display='';tsInterval=setInterval(()=>{tsSeconds++;const h=Math.floor(tsSeconds/3600),m=Math.floor((tsSeconds%3600)/60),s=tsSeconds%60;document.getElementById('ts-display').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');},1000);}
+  else{tsRunning=false;document.getElementById('ts-start-btn').textContent='▶ Reprendre';clearInterval(tsInterval);}
+}
+function tsStop(){clearInterval(tsInterval);tsRunning=false;const h=tsSeconds/3600;if(h>0.01){TD.timesheet.unshift({id:TD.timesheet.length+1,date:TODAY_STR,dossier:document.getElementById('ts-dossier').value,mission:document.getElementById('ts-mission').value,user:'Utilisateur',duree:Math.round(h*4)/4,note:'Chronomètre'});populateTimesheet();}tsSeconds=0;document.getElementById('ts-display').textContent='00:00:00';document.getElementById('ts-start-btn').textContent='▶ Démarrer';document.getElementById('ts-stop-btn').style.display='none';showToast('Temps enregistré ✓','ok');}
+
+// FACTURATION
+function populateFacturation(){
+  const t=document.getElementById('t-factures');if(!t)return;
+  t.innerHTML=TD.factures.map(f=>`<tr><td><code>${f.num}</code></td><td><strong>${f.client}</strong></td><td>${f.objet}</td><td><strong>${f.montant.toLocaleString()} MAD</strong></td><td style="font-size:12px;">${f.date}</td><td style="font-size:12px;">${f.echeance}</td><td>${bg(f.statut)}</td><td><button class="ico-btn" onclick="showToast('PDF généré','ok')">📑</button><button class="ico-btn" onclick="showToast('Paiement','info')">💳</button></td></tr>`).join('');
+  document.getElementById('t-devis').innerHTML=TD.devis.map(d=>`<tr><td><code>${d.num}</code></td><td><strong>${d.client}</strong></td><td>${d.objet}</td><td><strong>${d.montant.toLocaleString()} MAD</strong></td><td style="font-size:12px;">${d.date}</td><td style="font-size:12px;">${d.validite}</td><td>${bg(d.statut)}</td><td><button class="ico-btn" onclick="showToast('Convertir en facture','ok')">📄</button></td></tr>`).join('');
+  document.getElementById('t-paiements').innerHTML=TD.paiements.map(p=>`<tr><td style="font-size:12px;">${p.date}</td><td><code>${p.facture}</code></td><td>${p.client}</td><td><strong>${p.montant.toLocaleString()} MAD</strong></td><td>${p.mode}</td><td style="font-size:12px;font-family:monospace;">${p.ref}</td></tr>`).join('');
+  document.getElementById('t-relances').innerHTML=TD.factures.filter(f=>f.statut==='Impayée').map(f=>`<tr><td style="font-size:12px;">${TODAY_STR}</td><td><strong>${f.client}</strong></td><td><code>${f.num}</code></td><td><strong>${f.montant.toLocaleString()} MAD</strong></td><td><span class="bg bg-warn">Email</span></td><td><span class="bg bg-bad">En attente</span></td></tr>`).join('');
+}
+function switchInvTab(tab,btn){['factures','devis','paiements','relances'].forEach(t=>{const el=document.getElementById('inv-'+t);if(el)el.style.display=t===tab?'block':'none';});btn.parentElement.querySelectorAll('.ptab').forEach(p=>p.classList.remove('on'));btn.classList.add('on');}
+
+// PORTAIL CLIENT
+function populatePortailClient(){
+  const ml=document.getElementById('pc-missions-list');if(!ml)return;
+  ml.innerHTML=TD.missions.filter(m=>m.dos_id===1).slice(0,3).map(m=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);"><div><strong>${m.nature}</strong>${m.mois?' – '+m.mois:''}<div style="font-size:11px;color:var(--muted);">Deadline: ${m.deadline}</div></div><div style="display:flex;align-items:center;gap:8px;">${prog(m.av)}${bg(m.statut)}</div></div>`).join('');
+  document.getElementById('pc-docs-list').innerHTML=TD.documents.filter(d=>d.dossier==='SARL Transport Atlas').map(d=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="font-size:18px;">${d.type==='PDF'?'📄':'📊'}</span><div style="flex:1;"><strong style="font-size:13px;">${d.nom}</strong><div style="font-size:11px;color:var(--muted);">${d.taille} · ${d.date}</div></div><button class="btn btn-xs btn-out" onclick="showToast('Téléchargement...','ok')">⬇️</button></div>`).join('');
+  document.getElementById('pc-messages-list').innerHTML=`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;"><strong style="font-size:12px;">Cabinet</strong><span style="font-size:11px;color:var(--muted);">Hier 14:30</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Merci de nous transmettre le relevé bancaire de Mars.</div></div><div style="padding:10px 0;"><div style="display:flex;justify-content:space-between;"><strong style="font-size:12px;">Vous</strong><span style="font-size:11px;color:var(--muted);">Hier 16:00</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Bien reçu, je vous l'envoie demain.</div></div>`;
+}
+
+// GED
+function populateGED(){
+  const f=document.getElementById('ged-folders');if(!f)return;
+  const folders=[{name:'SARL Transport Atlas',count:12,ico:'📁'},{name:'SA Bâtiment Maghreb',count:8,ico:'📁'},{name:'SARL Agro Maroc',count:5,ico:'📁'},{name:'GIE Commerce Sud',count:3,ico:'📁'},{name:'Modèles',count:7,ico:'📋'},{name:'Archives 2024',count:45,ico:'📦'}];
+  f.innerHTML=folders.map(d=>`<div class="ged-folder" onclick="showToast('Ouvrir ${d.name}','info')"><div class="ged-folder-ico">${d.ico}</div><div class="ged-folder-name">${d.name}</div><div class="ged-folder-count">${d.count} fichiers</div></div>`).join('');
+  document.getElementById('t-ged').innerHTML=TD.documents.map(d=>`<tr><td><strong>${d.nom}</strong></td><td style="font-size:12px;color:var(--muted);">${d.dossier}</td><td><span class="bg ${d.type==='PDF'?'bg-bad':'bg-ok'}">${d.type}</span></td><td style="font-size:12px;">${d.taille}</td><td style="font-size:12px;">${d.date}</td><td><span class="chip">v${d.version}</span></td><td><button class="ico-btn" onclick="showToast('Aperçu','info')">👁️</button><button class="ico-btn" onclick="showToast('Télécharger','ok')">⬇️</button><button class="ico-btn" onclick="showToast('Historique','info')">🕐</button></td></tr>`).join('');
+}
+
+// CALENDRIER FISCAL
+let calMonth=TODAY.getMonth(),calYear=TODAY.getFullYear();
+function populateCalendrier(){renderCalendar();
+  const t=document.getElementById('t-echeances');if(!t)return;
+  t.innerHTML=TD.echeances.map(e=>`<tr><td style="font-weight:600;">${e.date}</td><td><span class="cal-event ${e.type.toLowerCase()}" style="padding:3px 8px;font-size:11px;">${e.type}</span></td><td>${e.obligation}</td><td style="font-size:12px;color:var(--muted);">Tous dossiers</td><td>${bg(e.statut)}</td><td><button class="ico-btn" onclick="showToast('Marqué fait','ok')">✓</button></td></tr>`).join('');
+}
+function renderCalendar(){
+  const g=document.getElementById('cal-grid');if(!g)return;
+  const months=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('cal-month-label').textContent=months[calMonth]+' '+calYear;
+  const first=new Date(calYear,calMonth,1),last=new Date(calYear,calMonth+1,0);
+  const startDay=(first.getDay()+6)%7;
+  let html=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=>`<div class="cal-header">${d}</div>`).join('');
+  for(let i=0;i<startDay;i++)html+=`<div class="cal-day other"></div>`;
+  for(let d=1;d<=last.getDate();d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=ds===TODAY_STR;
+    const evts=TD.echeances.filter(e=>e.date===ds);
+    html+=`<div class="cal-day${isToday?' today':''}"><div class="cal-day-num">${d}</div>${evts.map(e=>`<div class="cal-event ${e.type.toLowerCase()}">${e.type}</div>`).join('')}</div>`;
+  }
+  g.innerHTML=html;
+}
+function calNav(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+
+// PIECES COMPTABLES
+function populatePieces(){
+  const t=document.getElementById('t-pieces');if(!t)return;
+  t.innerHTML=TD.pieces.map(p=>`<tr><td><code>${p.num}</code></td><td><strong>${p.fournisseur}</strong></td><td style="font-size:12px;">${p.date}</td><td>${p.montant?p.montant.toLocaleString()+' MAD':'—'}</td><td style="font-size:12px;color:var(--muted);">${p.dossier}</td><td>${bg(p.ocr)}</td><td><button class="ico-btn" onclick="showToast('Aperçu','info')">👁️</button><button class="ico-btn" onclick="showToast('Modifier','info')">✏️</button></td></tr>`).join('');
+}
+function switchPiecesTab(tab,btn){btn.parentElement.querySelectorAll('.ptab').forEach(p=>p.classList.remove('on'));btn.classList.add('on');showToast('Vue: '+tab,'info');}
+
+// RENTABILITE
+function populateRentabilite(){
+  const t=document.getElementById('t-rentabilite');if(!t)return;
+  t.innerHTML=TD.rentabilite.map(r=>`<tr><td><strong>${r.dossier}</strong></td><td><strong>${r.honoraires.toLocaleString()} MAD</strong></td><td>${r.heures}h</td><td>${r.cout.toLocaleString()} MAD</td><td style="font-weight:600;color:${r.marge>=0?'var(--success)':'var(--danger)'};">${r.marge>=0?'+':''}${r.marge.toLocaleString()} MAD</td><td><span class="bg ${r.pct>=20?'bg-ok':r.pct>=10?'bg-warn':'bg-bad'}">${r.pct>=0?'+':''}${r.pct}%</span></td><td>${r.pct>=20?'📈':'📉'}</td></tr>`).join('');
+}
+
+// AUTOMATISATION
+function populateAutomatisation(){
+  const c=document.getElementById('auto-templates');if(!c)return;
+  c.innerHTML=TD.autoTemplates.map(t=>`<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div><strong style="font-size:14px;color:var(--navy);">${t.nom}</strong><div style="font-size:12px;color:var(--muted);margin-top:2px;">${t.mission} · ${t.periodicite}</div></div><div style="display:flex;gap:6px;align-items:center;"><span class="bg ${t.actif?'bg-ok':'bg-gray'}">${t.actif?'Actif':'Inactif'}</span><button class="ico-btn" onclick="showToast('Modifier','info')">✏️</button><button class="ico-btn" onclick="showToast('Générer maintenant','ok')">🔄</button></div></div><div style="display:flex;flex-direction:column;gap:4px;">${t.taches.map((tk,i)=>`<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 10px;background:var(--cream);border-radius:6px;"><span class="chip">#${i+1}</span>${tk}</div>`).join('')}</div></div>`).join('');
+}
+
+// NOTIFICATIONS
+function populateNotifications(){
+  const c=document.getElementById('notif-list');if(!c)return;
+  const icons={danger:'🔴',warn:'🟡',info:'🔵',success:'🟢'};
+  c.innerHTML=TD.notifications.map(n=>`<div class="notif-item${n.read?'':' unread'}" onclick="this.classList.remove('unread');"><div class="notif-ico" style="background:var(--cream);">${icons[n.type]||'🔵'}</div><div style="flex:1;"><div class="notif-title">${n.titre}</div><div class="notif-desc">${n.desc}</div></div><div class="notif-time">${n.time}</div></div>`).join('');
+}
+
+// API
+function populateAPI(){
+  const ep=document.getElementById('api-endpoints');if(!ep)return;
+  const endpoints=[
+    {method:'GET',path:'/api/v1/dossiers',desc:'Lister les dossiers'},{method:'POST',path:'/api/v1/dossiers',desc:'Créer un dossier'},
+    {method:'GET',path:'/api/v1/missions',desc:'Lister les missions'},{method:'POST',path:'/api/v1/missions',desc:'Créer une mission'},
+    {method:'GET',path:'/api/v1/taches',desc:'Lister les tâches'},{method:'PUT',path:'/api/v1/taches/:id',desc:'Mettre à jour une tâche'},
+    {method:'GET',path:'/api/v1/factures',desc:'Lister les factures'},{method:'POST',path:'/api/v1/factures',desc:'Créer une facture'},
+    {method:'GET',path:'/api/v1/documents',desc:'Lister les documents'},{method:'POST',path:'/api/v1/documents/upload',desc:'Uploader un document'},
+    {method:'DELETE',path:'/api/v1/documents/:id',desc:'Supprimer un document'},
+    {method:'GET',path:'/api/v1/timesheet',desc:'Lister les entrées de temps'},
+  ];
+  ep.innerHTML=endpoints.map(e=>`<div class="api-endpoint"><span class="api-method ${e.method.toLowerCase()}">${e.method}</span><span class="api-path">${e.path}</span><span class="api-desc">${e.desc}</span></div>`).join('');
+  const integrations=[
+    {name:'Sage Comptabilité',statut:'Disponible',ico:'📊'},{name:'Banques (MT940)',statut:'Actif',ico:'🏦'},
+    {name:'OCR Factures',statut:'Actif',ico:'🔍'},{name:'Gmail / Office 365',statut:'Disponible',ico:'📧'},
+  ];
+  document.getElementById('api-integrations').innerHTML=integrations.map(i=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);"><span style="font-size:20px;">${i.ico}</span><div style="flex:1;"><strong style="font-size:13px;">${i.name}</strong></div>${bg(i.statut)}<button class="btn btn-xs ${i.statut==='Actif'?'btn-ok':'btn-out'}" onclick="showToast('${i.statut==='Actif'?'Désactivé':'Activé'}','ok')">${i.statut==='Actif'?'Connecté':'Connecter'}</button></div>`).join('');
+  document.getElementById('t-api-logs').innerHTML=[{date:'2025-03-14 14:30',ep:'GET /dossiers',statut:'200',duree:'45ms'},{date:'2025-03-14 14:28',ep:'POST /taches',statut:'201',duree:'120ms'},{date:'2025-03-14 14:20',ep:'GET /factures',statut:'200',duree:'38ms'}].map(l=>`<tr><td style="font-size:12px;">${l.date}</td><td style="font-family:monospace;font-size:11px;">${l.ep}</td><td><span class="bg ${l.statut.startsWith('2')?'bg-ok':'bg-bad'}">${l.statut}</span></td><td style="font-size:12px;">${l.duree}</td></tr>`).join('');
+}
+
+// SIGNATURES
+function populateSignatures(){
+  const t=document.getElementById('t-signatures');if(!t)return;
+  t.innerHTML=TD.signatures.map(s=>`<tr><td><strong>${s.document}</strong></td><td>${s.client}</td><td>${s.signataire}</td><td style="font-size:12px;">${s.date}</td><td><span class="sig-status ${s.statut==='Signé'?'sig-signed':s.statut==='Expiré'?'sig-rejected':'sig-pending'}">${s.statut==='Signé'?'✓':s.statut==='Expiré'?'✕':'⏳'} ${s.statut}</span></td><td><button class="ico-btn" onclick="showToast('Relance envoyée','ok')">📨</button><button class="ico-btn" onclick="showToast('Aperçu','info')">👁️</button></td></tr>`).join('');
+}
+
+// AGENCES
+function populateAgences(){
+  const g=document.getElementById('agences-grid');if(!g)return;
+  g.innerHTML=TD.agences.map(a=>`<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div style="width:36px;height:36px;border-radius:8px;background:${a.couleur};display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;">${a.nom[0]}</div><div><strong>${a.nom}</strong><div style="font-size:11px;color:var(--muted);">${a.ville}</div></div><div style="margin-left:auto;">${bg(a.statut)}</div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div style="text-align:center;font-size:11px;color:var(--muted);"><strong style="display:block;font-size:16px;color:var(--navy);">${a.collaborateurs}</strong>Collabs</div><div style="text-align:center;font-size:11px;color:var(--muted);"><strong style="display:block;font-size:16px;color:var(--navy);">${a.dossiers}</strong>Dossiers</div><div style="text-align:center;font-size:11px;color:var(--muted);"><strong style="display:block;font-size:16px;color:var(--navy);">${(a.ca/1000).toFixed(0)}K</strong>CA MAD</div></div></div>`).join('');
+  document.getElementById('t-agences').innerHTML=TD.agences.map(a=>`<tr><td><strong>${a.nom}</strong></td><td>${a.ville}</td><td>${a.collaborateurs}</td><td>${a.dossiers}</td><td><strong>${a.ca.toLocaleString()} MAD</strong></td><td>${bg(a.statut)}</td></tr>`).join('');
+}
+
+// SAUVEGARDES
+function populateSauvegardes(){
+  const h=document.getElementById('backup-history');if(!h)return;
+  h.innerHTML=TD.backups.map(b=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);"><span style="font-size:18px;">${b.statut==='Succès'?'✅':'❌'}</span><div style="flex:1;"><strong style="font-size:13px;">${b.type}</strong><div style="font-size:11px;color:var(--muted);">${b.date} · ${b.taille} · ${b.duree}</div></div>${bg(b.statut)}<button class="btn btn-xs btn-out" onclick="showToast('Restauration...','info')">🔄 Restaurer</button></div>`).join('');
+  document.getElementById('backup-storage').innerHTML=`<div class="cb-wrap"><div class="cb-lbl"><span>Espace utilisé</span><span>12.4 / 50 GB</span></div><div class="cb-track"><div class="cb-fill" style="width:25%;background:var(--info);border-radius:10px;"></div></div></div><div style="margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);"><span>Sauvegardes conservées : 30</span><span>Rétention : 90 jours</span></div>`;
+}
+
+// CRM
+function populateCRM(){
+  const t=document.getElementById('t-prospects');if(!t)return;
+  t.innerHTML=TD.prospects.map(p=>`<tr><td><strong>${p.entreprise}</strong></td><td>${p.contact}</td><td>${bg(p.etape)}</td><td><strong>${p.valeur.toLocaleString()} MAD</strong></td><td>${p.source}</td><td style="font-size:12px;">${p.derniere}</td><td><button class="ico-btn" onclick="showToast('Convertir en client','ok')">🔄</button><button class="ico-btn" onclick="showToast('Détails','info')">👁️</button></td></tr>`).join('');
+  const pipeline=document.getElementById('crm-pipeline');if(!pipeline)return;
+  const stages=['Premier contact','Qualification','Négociation','Devis envoyé'];
+  pipeline.innerHTML=stages.map(s=>{const ps=TD.prospects.filter(p=>p.etape===s);return `<div class="pipeline-col"><div class="pipeline-col-title"><span>${s}</span><span class="chip">${ps.length}</span></div>${ps.map(p=>`<div class="pipeline-card"><strong style="font-size:12px;">${p.entreprise}</strong><div style="font-size:11px;color:var(--muted);">${p.contact}</div><div style="font-size:11px;font-weight:600;color:var(--navy);margin-top:4px;">${p.valeur.toLocaleString()} MAD</div></div>`).join('')}</div>`;}).join('');
+}
+
+// WORKFLOW VALIDATION
+function populateWorkflow(){
+  const t=document.getElementById('t-workflow');if(!t)return;
+  const wfSteps=['Collaborateur','Sénior','Expert','Envoi client','Archivage'];
+  t.innerHTML=TD.workflows.map(w=>`<tr><td><strong>${w.document}</strong></td><td style="font-size:12px;color:var(--muted);">${w.dossier}</td><td>${w.soumis_par}</td><td style="font-size:12px;">${w.date}</td><td><span class="bg bg-info">→ ${w.etape}</span></td><td><button class="btn btn-xs btn-ok" onclick="showToast('Validé ✓','ok')">✓ Valider</button><button class="btn btn-xs btn-del" onclick="showToast('Rejeté','err')">✕ Rejeter</button><button class="ico-btn" onclick="showToast('Commentaire','info')">💬</button></td></tr>`).join('');
+}
+
+// PILOTAGE CABINET
+function populatePilotage(){
+  const r=document.getElementById('pilot-rentabilite');if(!r)return;
+  r.innerHTML=TD.rentabilite.map(d=>`<div class="cb-wrap"><div class="cb-lbl"><span>${d.dossier}</span><span class="${d.pct>=20?'rent-positive':'rent-negative'}">${d.pct>=0?'+':''}${d.pct}%</span></div><div class="cb-track"><div class="cb-fill" style="width:${Math.min(d.pct*2,100)}%;background:${d.pct>=20?'var(--success)':d.pct>=10?'var(--warn)':'var(--danger)'};border-radius:10px;"></div></div></div>`).join('');
+  document.getElementById('pilot-performance').innerHTML=tenantUsers().filter(u=>u.profil!=='Administrateur').map(u=>{const ts=TD.timesheet.filter(t=>t.user===u.nom).reduce((s,t)=>s+t.duree,0);return `<div class="cb-wrap"><div class="cb-lbl"><span>${u.nom}</span><span>${ts}h · ${u.charge}%</span></div><div class="cb-track"><div class="cb-fill" style="width:${u.charge}%;background:${u.charge>80?'var(--danger)':u.charge>60?'var(--warn)':'var(--success)'};border-radius:10px;"></div></div></div>`;}).join('');
+  document.getElementById('pilot-monthly').innerHTML=`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;">${['Jan','Fév','Mar','Avr','Mai','Juin'].map((m,i)=>`<div style="text-align:center;padding:12px;background:var(--cream);border-radius:var(--r);"><div style="font-size:11px;color:var(--muted);">${m}</div><div style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--navy);margin-top:4px;">${[18,21,25,0,0,0][i]}K</div><div style="font-size:10px;color:${i<3?'var(--success)':'var(--muted)'};">${i<3?'+':''}</div></div>`).join('')}</div>`;
+}
+
+// RH
+function populateRH(){
+  const tp=document.getElementById('t-planning');if(!tp)return;
+  const users=tenantUsers().filter(u=>u.profil!=='Administrateur');
+  tp.innerHTML=users.map(u=>`<tr><td><strong>${u.nom}</strong></td>${['✓','✓','✓','✓','✓'].map((d,i)=>`<td style="text-align:center;"><span class="bg ${i===2&&u.nom==='Nadia Tahiri'?'bg-warn':'bg-ok'}">${i===2&&u.nom==='Nadia Tahiri'?'½':'✓'}</span></td>`).join('')}<td>${prog(100-u.charge)}</td></tr>`).join('');
+  document.getElementById('t-conges').innerHTML=TD.conges.map(c=>`<tr><td><strong>${c.user}</strong></td><td>${c.type}</td><td style="font-size:12px;">${c.du}</td><td style="font-size:12px;">${c.au}</td><td>${c.jours}j</td><td>${bg(c.statut)}</td><td><button class="btn btn-xs btn-ok" onclick="showToast('Approuvé','ok')">✓</button><button class="btn btn-xs btn-del" onclick="showToast('Refusé','err')">✕</button></td></tr>`).join('');
+  document.getElementById('t-competences').innerHTML=tenantUsers().filter(u=>u.profil!=='Administrateur').map(u=>`<tr><td><strong>${u.nom}</strong></td><td><span class="chip">Comptabilité</span> <span class="chip">Fiscalité</span></td><td>${u.profil==='Sénior'?'8 ans':'3 ans'}</td><td><span class="chip">DEC</span></td><td>${prog(u.charge)}</td></tr>`).join('');
+}
+function switchRhTab(tab,btn){['planning','conges','competences'].forEach(t=>{const el=document.getElementById('rh-'+t);if(el)el.style.display=t===tab?'block':'none';});btn.parentElement.querySelectorAll('.ptab').forEach(p=>p.classList.remove('on'));btn.classList.add('on');}
+
+// DEMANDE PIECES
+function populateDemandePieces(){
+  const t=document.getElementById('t-demande-pieces');if(!t)return;
+  t.innerHTML=TD.demandePieces.map(d=>`<tr><td><strong>${d.client}</strong></td><td>${d.piece}</td><td style="font-size:12px;">${d.demande}</td><td>${bg(d.statut)}</td><td>${d.relances>0?`<span class="bg bg-warn">${d.relances} relance${d.relances>1?'s':''}</span>`:'—'}</td><td><button class="ico-btn" onclick="showToast('Relance envoyée','ok')">📨</button><button class="ico-btn" onclick="showToast('Validé','ok')">✓</button></td></tr>`).join('');
+}
+
+// ACCUEIL
+function populateAccueil(){
+  const rdv=document.getElementById('accueil-rdv');if(!rdv)return;
+  rdv.innerHTML=[{h:'09:00',nom:'M. Ahmed Atlas',objet:'Dépôt bilan',avec:'Expert-comptable',statut:'Terminé'},{h:'10:30',nom:'Mme Sara BTP',objet:'RDV paie',avec:'Karim Benali',statut:'En cours'},{h:'14:00',nom:'M. Omar Agro',objet:'Signature contrat',avec:'Expert-comptable',statut:'Planifié'},{h:'15:30',nom:'M. Youssef GIE',objet:'Dépôt documents',avec:'Nadia Tahiri',statut:'Planifié'},{h:'16:00',nom:'Mme Fatima Import',objet:'Prospection',avec:'Expert-comptable',statut:'Planifié'}].map(r=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--navy);min-width:50px;">${r.h}</strong><div style="flex:1;"><strong style="font-size:13px;">${r.nom}</strong><div style="font-size:11px;color:var(--muted);">${r.objet} · Avec ${r.avec}</div></div>${bg(r.statut)}</div>`).join('');
+  document.getElementById('t-visiteurs').innerHTML=[{h:'09:05',nom:'M. Ahmed Atlas',objet:'Dépôt bilan',par:'Expert-comptable',statut:'Parti'},{h:'10:35',nom:'Mme Sara BTP',objet:'RDV paie',par:'Karim Benali',statut:'En salle'}].map(v=>`<tr><td>${v.h}</td><td><strong>${v.nom}</strong></td><td>${v.objet}</td><td>${v.par}</td><td>${bg(v.statut)}</td></tr>`).join('');
+  document.getElementById('t-appels').innerHTML=[{h:'08:45',nom:'M. Omar Import',objet:'Demande info TVA',dest:'Expert-comptable',statut:'Rappeler'},{h:'09:30',nom:'Banque Populaire',objet:'Vérification virement',dest:'Comptabilité',statut:'Traité'},{h:'11:00',nom:'Administration fiscale',objet:'Convocation contrôle',dest:'Expert-comptable',statut:'Urgent'}].map(a=>`<tr><td>${a.h}</td><td><strong>${a.nom}</strong></td><td>${a.objet}</td><td>${a.dest}</td><td>${bg(a.statut)}</td></tr>`).join('');
+  document.getElementById('accueil-docs').innerHTML=`<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;"><span>📄</span><div style="flex:1;"><strong style="font-size:12px;">Factures Mars – Transport Atlas</strong><div style="font-size:11px;color:var(--muted);">Déposé par M. Ahmed · 09:10</div></div><button class="btn btn-xs btn-ok" onclick="showToast('Classé dans dossier','ok')">📁 Classer</button></div><div style="padding:8px 0;display:flex;align-items:center;gap:10px;"><span>📄</span><div style="flex:1;"><strong style="font-size:12px;">Relevé bancaire – Bâtiment Maghreb</strong><div style="font-size:11px;color:var(--muted);">Scanné · 10:40</div></div><button class="btn btn-xs btn-ok" onclick="showToast('Classé','ok')">📁 Classer</button></div>`;
+}
+
+// SECRETAIRE
+function populateSecretaire(){
+  const agenda=document.getElementById('sec-agenda');if(!agenda)return;
+  agenda.innerHTML=[{h:'09:00',event:'RDV M. Atlas – Bilan',type:'RDV'},{h:'10:30',event:'Appel conf. Banque Populaire',type:'Appel'},{h:'14:00',event:'Signature contrat Agro Maroc',type:'Signature'},{h:'15:00',event:'Réunion équipe hebdo',type:'Réunion'},{h:'16:30',event:'RDV prospect – Tech Solutions',type:'RDV'}].map(e=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--navy);min-width:50px;">${e.h}</strong><div style="flex:1;">${e.event}</div><span class="chip">${e.type}</span></div>`).join('');
+  document.getElementById('t-courriers').innerHTML=[{date:'2025-03-14',type:'Entrant',exp:'Administration fiscale',objet:'Avis imposition IS 2024',statut:'À traiter'},{date:'2025-03-13',type:'Sortant',exp:'Client Transport Atlas',objet:'Envoi bilan 2024',statut:'Envoyé'},{date:'2025-03-12',type:'Entrant',exp:'CNSS',objet:'Attestation affiliation',statut:'Classé'}].map(c=>`<tr><td style="font-size:12px;">${c.date}</td><td><span class="bg ${c.type==='Entrant'?'bg-info':'bg-gold'}">${c.type}</span></td><td>${c.exp}</td><td>${c.objet}</td><td>${bg(c.statut)}</td></tr>`).join('');
+  document.getElementById('sec-signatures').innerHTML=TD.signatures.filter(s=>s.statut==='En attente').map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);"><span>✍️</span><div style="flex:1;"><strong style="font-size:13px;">${s.document}</strong><div style="font-size:11px;color:var(--muted);">${s.client} · ${s.signataire}</div></div><span class="sig-status sig-pending">En attente</span><button class="ico-btn" onclick="showToast('Relance','ok')">📨</button></div>`).join('');
+  document.getElementById('sec-taches').innerHTML=[{t:'Préparer dossier réunion Atlas',dl:'15/03',s:'En cours'},{t:'Relancer GIE Commerce pour documents',dl:'16/03',s:'Ouvert'},{t:'Envoyer convocation AG annuelle',dl:'20/03',s:'Ouvert'}].map(t=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);"><div style="flex:1;font-size:13px;">${t.t}<div style="font-size:11px;color:var(--muted);">Échéance: ${t.dl}</div></div>${bg(t.s)}</div>`).join('');
+}
+
+// ── PARAMETRAGE ──────────────────────────────────────────
+function populateParametrage(){
+  const ar=document.getElementById('param-alertes-rules');
+  if(ar)ar.innerHTML=[{lbl:'Retard mission',jours:0,on:true},{lbl:'Retard tâche',jours:0,on:true},{lbl:'Deadline proche',jours:3,on:true},{lbl:'Mission bloquée',jours:0,on:true}].map(a=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);"><div style="flex:1;font-size:13px;font-weight:500;">${a.lbl}</div>${a.jours>0?`<input type="number" value="${a.jours}" min="1" style="width:48px;padding:5px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;text-align:center;"> j`:'<span style="font-size:11px;color:var(--muted);">Immédiat</span>'}<label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" ${a.on?'checked':''}><span style="font-size:12px;color:var(--muted);">${a.on?'Actif':'Inactif'}</span></label></div>`).join('')+'<button class="btn btn-navy btn-sm" style="margin-top:12px;" onclick="showToast(\'Sauvegardé ✓\',\'ok\')">💾 Sauvegarder</button>';
+  const sal=document.getElementById('smtp-auto-list');
+  if(sal)sal.innerHTML=[{lbl:'Nouvelle mission',on:true},{lbl:'Deadline proche',on:true},{lbl:'Mission en retard',on:true},{lbl:'Tâche bloquée',on:true},{lbl:'Relance client',on:false}].map(e=>`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><span style="font-size:13px;">${e.lbl}</span><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" ${e.on?'checked':''}><span style="font-size:12px;color:var(--muted);">${e.on?'Actif':'Inactif'}</span></label></div>`).join('');
+  const el=document.getElementById('t-email-logs');
+  if(el)el.innerHTML=TD.emailLogs.map(e=>`<tr><td style="font-size:12px;">${e.date}</td><td style="font-size:12px;">${e.dest}</td><td>${e.objet}</td><td><span class="bg bg-info">${e.type}</span></td><td><span class="bg bg-ok">${e.statut}</span></td></tr>`).join('');
+  const al2=document.getElementById('t-activity-logs');
+  if(al2)al2.innerHTML=TD.activityLogs.map(a=>`<tr><td style="font-size:12px;">${a.date}</td><td><strong>${a.user}</strong></td><td>${bg(a.profil)}</td><td>${a.action}</td><td style="font-size:12px;">${a.element}</td><td style="font-size:11px;font-family:monospace;color:var(--muted);">${a.ip}</td></tr>`).join('');
+  // Permissions
+  const pp=document.getElementById('param-permissions');
+  if(pp){const roles=['Admin','Expert','Sénior','Collaborateur','Accueil','Secrétaire','Client'];const perms=['Dossiers','Missions','Facturation','GED','Paramètres','RH'];pp.innerHTML=`<table style="font-size:11px;"><thead><tr><th></th>${roles.map(r=>`<th style="text-align:center;">${r}</th>`).join('')}</tr></thead><tbody>${perms.map(p=>`<tr><td style="font-weight:600;">${p}</td>${roles.map((r,i)=>`<td style="text-align:center;">${i<3||(p==='GED'&&i<6)||(p==='Dossiers'&&i<5)?'✅':'❌'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+}
+
+function switchPTab(id){['smtp','alertes','emails','logs','securite','app'].forEach(s=>{const sec=document.getElementById('psec-'+s);const btn=document.getElementById('ptab-'+s);if(sec)sec.style.display=s===id?'block':'none';if(btn)btn.classList.toggle('on',s===id);});}
+function selectSmtpMode(mode){const sO=document.getElementById('smtp-sys-opt'),oO=document.getElementById('smtp-own-opt'),f=document.getElementById('smtp-custom-fields'),si=document.getElementById('smtp-system-info');if(mode==='system'){sO.classList.add('selected');oO.classList.remove('selected');sO.querySelector('.smtp-opt-badge').textContent='Actif';oO.querySelector('.smtp-opt-badge').textContent='Inactif';f.classList.remove('show');si.style.display='block';}else{oO.classList.add('selected');sO.classList.remove('selected');oO.querySelector('.smtp-opt-badge').textContent='Actif';sO.querySelector('.smtp-opt-badge').textContent='Inactif';f.classList.add('show');si.style.display='none';}}
+
+// ── FILL SELECTS ────────────────────────────────────────
+function fillSelects(){
+  const uOpts=tenantUsers().filter(u=>u.profil!=='Administrateur').map(u=>`<option value="${u.id}">${u.nom}</option>`).join('');
+  ['d-resp','ms-user','tk-user'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=uOpts;});
+  const dOpts=visibleDossiers().map(d=>`<option value="${d.id}">${d.nom}</option>`).join('');
+  const msDos=document.getElementById('ms-dos');if(msDos)msDos.innerHTML=dOpts;
+  const msNat=document.getElementById('ms-nat');if(msNat)msNat.innerHTML=TD.natures.map(n=>`<option value="${n.id}">${n.libelle}</option>`).join('');
+  const ttSel=document.getElementById('tt-sel');if(ttSel)ttSel.innerHTML=`<option value="">— Type —</option>`+TD.ttypes.map(t=>`<option value="${t.id}">${t.libelle}</option>`).join('');
+}
+
+// ── CRUD ACTIONS ────────────────────────────────────────
+function createCabinet(){const n=document.getElementById('nc-nom').value||'Nouveau Cabinet';CABINETS.push({id:CABINETS.length+1,nom:n,slug:'cab-'+Date.now(),plan:document.getElementById('nc-plan').value,statut:'Essai',couleur:'#2c3e50',emoji:'🏢',pays:'Maroc',ville:'Casablanca',email:document.getElementById('nc-email').value||'admin@cab.ma',smtp:'system',dossiers:0,utilisateurs:1,missions:0,anneeActive:2025,dateCreation:TODAY_STR,expiration:null,users:[{id:1,nom:'Administrateur',profil:'Administrateur',email:'admin@cab.ma',charge:0,statut:'Actif',initials:'AD'}]});closeModal('m-new-cabinet');populatePlatform();showToast(n+' créé ✓','ok');}
+function suspendCabinet(id){const c=CABINETS.find(x=>x.id===id);if(c){c.statut='Suspendu';populatePlatform();showToast('Suspendu','wrn');}}
+function activateCabinet(id){const c=CABINETS.find(x=>x.id===id);if(c){c.statut='Actif';populatePlatform();showToast('Réactivé ✓','ok');}}
+function saveDossier(){TD.dossiers.push({id:TD.dossiers.length+1,ref:'DOS-2025-00'+(TD.dossiers.length+1),nom:'Nouveau Client',secteur:'Commerce',resp:'Karim Benali',missions:0,statut:'Actif'});populateDossiers();closeModal('m-dossier');showToast('Dossier créé ✓','ok');}
+function saveMission(){TD.missions.push({id:TD.missions.length+1,dos_id:SW.dos_id||1,dos:TD.dossiers[0].nom,nature:'Tenue comptable',annee:2025,mois:'Avril',user:'Karim Benali',deadline:'2025-04-30',av:0,statut:'Ouvert'});populateDashboard();closeModal('m-mission');showToast('Mission créée ✓','ok');}
+function saveTache(){TD.taches.push({id:TD.taches.length+1,mis_id:SW.mis_id||1,mission:'Mission',tache:'Nouvelle tâche',user:'Karim Benali',deadline:'2025-04-15',av:0,periodicite:'Mensuelle',statut:'Ouvert'});if(SW.mis_id)renderTaches(SW.mis_id);closeModal('m-tache');showToast('Tâche créée ✓','ok');}
+function saveUser(){closeModal('m-user');showToast('Utilisateur créé ✓','ok');}
+function saveNature(){closeModal('m-nature');showToast('Type enregistré ✓','ok');}
+function saveTtype(){closeModal('m-ttype');showToast('Tâche type enregistrée ✓','ok');}
+function saveSuivi(){
+  if(SW.tache_id){const t=TD.taches.find(x=>x.id===SW.tache_id);if(t){t.statut=document.getElementById('sv-statut').value;t.av=parseInt(document.getElementById('sv-range').value);const m=TD.missions.find(x=>x.id===t.mis_id);if(m){const tks=TD.taches.filter(x=>x.mis_id===m.id);m.av=Math.round(tks.reduce((s,x)=>s+x.av,0)/tks.length);}populateTAF();populateDashboard();}}
+  showToast('Mis à jour ✓','ok');
+}
+
+// ── MODALS & TOAST ──────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('moverlay'))e.target.classList.remove('open');});
+
+function showToast(msg,type='info'){const icons={ok:'✅',err:'❌',info:'ℹ️',wrn:'⚠️'};const t=document.getElementById('toast');const d=document.createElement('div');d.className='toast '+(type||'info');d.innerHTML=`<span>${icons[type]||'ℹ️'}</span> ${msg}`;t.appendChild(d);setTimeout(()=>d.remove(),3200);}
+
+// ── LOCALSTORAGE PERSISTENCE ─────────────────────────────
+function saveToLS(){try{localStorage.setItem('cabexpert_v4',JSON.stringify({dossiers:TD.dossiers,missions:TD.missions,taches:TD.taches,timesheet:TD.timesheet,factures:TD.factures}));}catch(e){}}
+function loadFromLS(){try{const d=JSON.parse(localStorage.getItem('cabexpert_v4'));if(d){if(d.dossiers)TD.dossiers=d.dossiers;if(d.missions)TD.missions=d.missions;if(d.taches)TD.taches=d.taches;if(d.timesheet)TD.timesheet=d.timesheet;if(d.factures)TD.factures=d.factures;}}catch(e){}}
+
+// Auto-save on changes
+const origSaveSuivi=saveSuivi;saveSuivi=function(){origSaveSuivi();saveToLS();};
+
+// ── INIT ────────────────────────────────────────────────
+loadFromLS();
+showScreen('screen-platform-login');
+</script>
+</body>
+</html>

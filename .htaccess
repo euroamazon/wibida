@@ -1,0 +1,15 @@
+# ==========================================================================
+# CabExpert - Redirection vers public/
+# Ce fichier est à placer à la RACINE du projet (un niveau au-dessus de /public)
+# ==========================================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Rediriger toutes les requêtes vers le dossier public
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Si vous êtes en hébergement mutualisé et que votre racine pointe DÉJÀ
+# vers /public, supprimez ce fichier (ou videz-le).

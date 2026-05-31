@@ -1,0 +1,45 @@
+<?php
+/**
+ * SMTP CENTRAL — Mini-patch pour PlatformController
+ *
+ * Ce fichier illustre la méthode à AJOUTER dans /app/Controllers/PlatformController.php.
+ * Elle gère la sauvegarde du quota SMTP global.
+ *
+ * Insérer cette méthode juste APRÈS la méthode `saveSmtp()` existante (vers la ligne 1045).
+ *
+ * NE PAS uploader ce fichier tel quel ! C'est juste un guide de copie/colle.
+ */
+
+// ============================================================================
+// MÉTHODE À AJOUTER DANS /app/Controllers/PlatformController.php
+// ============================================================================
+
+    /**
+     * Sauvegarde du quota d'emails par cabinet sur le SMTP global.
+     */
+    public function saveSmtpQuota(): void
+    {
+        $this->requireSuperAdmin();
+
+        $quota = (int)input('smtp_global_quota_per_day', 100);
+        if ($quota < 0) $quota = 0;
+        if ($quota > 100000) $quota = 100000;
+
+        PlatformSettings::set('smtp_global_quota_per_day', $quota, 'int', 'smtp');
+
+        Audit::log('platform_smtp_quota_updated', 'settings', 0);
+        flash('success', '📊 Quota SMTP mis à jour : ' . ($quota === 0 ? 'illimité' : "$quota emails/jour") . ' par cabinet.');
+        redirect('/platform/settings?tab=smtp');
+    }
+
+// ============================================================================
+// ROUTE À AJOUTER DANS /app/App.php
+// ============================================================================
+//
+// Cherche la ligne :
+//     $this->routes['POST']['/platform/settings/smtp'] = ['PlatformController', 'saveSmtp'];
+//
+// Et AJOUTE juste après :
+//
+//     $this->routes['POST']['/platform/settings/smtp-quota'] = ['PlatformController', 'saveSmtpQuota'];
+//

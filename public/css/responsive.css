@@ -1,0 +1,797 @@
+/* =====================================================================
+ * CabExpert — responsive.css (v2.0 - Lot 2 complet)
+ * =====================================================================
+ * Couvre toutes les pages : Dashboard, Listes, Détails, Formulaires,
+ * Bottom Navigation, FAB, Cards mobile auto-générées.
+ * ===================================================================== */
+
+
+/* =====================================================================
+ *  GLOBAL — Touch targets, base sizing
+ * ===================================================================== */
+@media (max-width: 1024px) {
+    .btn, button, a.btn, input[type="submit"] {
+        min-height: 44px;
+    }
+    .ni, .ud-item, .ng-head {
+        min-height: 44px;
+    }
+    body { font-size: 15px; line-height: 1.5; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1.1rem; }
+}
+
+
+/* =====================================================================
+ *  TABLET (≤ 1024px) — Sidebar overlay (Note: aussi dans inline app.php)
+ * ===================================================================== */
+@media (max-width: 1024px) {
+
+    .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: -100vw !important;
+        width: 280px !important;
+        max-width: 80vw !important;
+        height: 100vh !important;
+        z-index: 99999 !important;
+        background: #0b2b2f !important;
+        transition: left 0.25s ease !important;
+        box-shadow: 4px 0 30px rgba(0,0,0,0.3) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        transform: none !important;
+        -webkit-transform: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    body.sidebar-open .sidebar,
+    .sidebar.open {
+        left: 0 !important;
+    }
+
+    .main {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        background: rgba(11,43,47,.55) !important;
+        z-index: 99998 !important;
+    }
+    body.sidebar-open .sidebar-overlay {
+        display: block !important;
+    }
+
+    .sidebar-toggle {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+    }
+    .sidebar-toggle .ham-bar {
+        display: block;
+        width: 22px;
+        height: 2px;
+        background: #0b2b2f;
+        margin: 3px 0;
+        transition: all 0.25s ease;
+        border-radius: 2px;
+    }
+    body.sidebar-open .sidebar-toggle .ham-bar:nth-child(1) {
+        transform: translateY(5px) rotate(45deg);
+    }
+    body.sidebar-open .sidebar-toggle .ham-bar:nth-child(2) {
+        opacity: 0;
+    }
+    body.sidebar-open .sidebar-toggle .ham-bar:nth-child(3) {
+        transform: translateY(-5px) rotate(-45deg);
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .topbar {
+        padding: 10px 16px;
+    }
+    .topbar h2 {
+        font-size: 1.1rem;
+        margin: 0;
+    }
+    .topbar-left {
+        gap: 8px;
+    }
+    .topbar .search-box {
+        display: none;
+    }
+
+    .content {
+        padding: 16px !important;
+        /* Espace pour le bottom-nav */
+        padding-bottom: 80px !important;
+    }
+
+    .grid-3, .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .stats4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* =====================================================================
+ *  MOBILE (≤ 640px) — Single column, cards everywhere
+ * ===================================================================== */
+@media (max-width: 640px) {
+
+    .sidebar { width: 85vw !important; max-width: 320px !important; }
+
+    .topbar { padding: 8px 12px; gap: 6px; }
+    .topbar h2 {
+        font-size: 1rem;
+        max-width: 50vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* TOUTES les grilles passent en 1 colonne */
+    .grid-2, .grid-3, .grid-4,
+    .stats4, .stats3, .plat-stats,
+    .form-row, .form-row-3,
+    .cabinets-grid, .two-col, .taf-cols {
+        grid-template-columns: 1fr !important;
+    }
+
+    .content {
+        padding: 12px !important;
+        padding-bottom: 80px !important;
+    }
+
+    .card, .panel, .profile-card, .sec-card, .twofa-card, .bc-card {
+        padding: 16px !important;
+        border-radius: 8px !important;
+    }
+
+    .page-header, .profile-header, .sec-header {
+        padding: 20px 16px !important;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+    .profile-header h1, .sec-header h1 {
+        font-size: 1.3rem;
+    }
+
+    /* Boutons */
+    .btn-block-mobile { width: 100% !important; }
+    .btn-row-mobile { flex-direction: column; gap: 8px; }
+    .btn-row-mobile > .btn { width: 100%; }
+
+    /* Forms */
+    .form-row {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+        padding: 8px 0 !important;
+    }
+    .form-row label { font-weight: 600; }
+    .form-row input,
+    .form-row select,
+    .form-row textarea {
+        max-width: 100% !important;
+        font-size: 16px !important;
+    }
+
+    /* Profile tabs scrollables */
+    .profile-tabs {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+        white-space: nowrap;
+    }
+    .profile-tabs a {
+        scroll-snap-align: start;
+        flex-shrink: 0;
+        padding: 10px 14px !important;
+        font-size: .85rem !important;
+    }
+
+    /* Stats grid mobile */
+    .stats-grid, .sec-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .stat-card, .sec-stat {
+        padding: 14px !important;
+    }
+    .stat-card .stat-value, .sec-stat .value {
+        font-size: 1.4rem !important;
+    }
+
+    /* Modales bottom-sheet */
+    .modal {
+        align-items: flex-end !important;
+    }
+    .modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 16px 16px 0 0 !important;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp .25s ease;
+    }
+    @keyframes slideUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+    }
+
+    .codes-grid { grid-template-columns: 1fr !important; }
+    .policy-options { grid-template-columns: 1fr !important; }
+
+    .avatar-big {
+        width: 72px !important;
+        height: 72px !important;
+        font-size: 1.6rem !important;
+    }
+
+    /* Login split */
+    .tl-split { flex-direction: column; min-height: 100vh; }
+    .tl-left { padding: 24px 20px !important; min-height: auto !important; }
+    .tl-left .logo { font-size: 1.6rem; }
+    .tl-left .tagline { font-size: .9rem; }
+    .tl-right { padding: 20px 16px; }
+    .tl-form { width: 100% !important; }
+
+    .code-input {
+        font-size: 1.4rem !important;
+        letter-spacing: 6px !important;
+        padding: 14px 12px !important;
+    }
+}
+
+
+/* =====================================================================
+ *  TABLEAUX MOBILES — Pattern data-label automatique via JS
+ * ===================================================================== */
+@media (max-width: 768px) {
+    /* Activé pour tous les tableaux qui ont la classe .auto-card OU .table-responsive */
+    .table-responsive,
+    .auto-card,
+    .content table {
+        display: block !important;
+        overflow: visible !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    .table-responsive thead,
+    .auto-card thead,
+    .content table thead {
+        display: none !important;
+    }
+
+    .table-responsive tbody,
+    .auto-card tbody,
+    .content table tbody {
+        display: block !important;
+    }
+
+    .table-responsive tr,
+    .auto-card tr,
+    .content table tbody tr {
+        display: block !important;
+        background: #fff !important;
+        border: 1px solid #e6e8ec !important;
+        border-radius: 10px !important;
+        margin-bottom: 12px !important;
+        padding: 14px !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,.04) !important;
+    }
+
+    .table-responsive td,
+    .auto-card td,
+    .content table tbody td {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px !important;
+        padding: 8px 0 !important;
+        border: 0 !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+        text-align: right !important;
+        font-size: .9rem !important;
+        min-height: auto !important;
+    }
+
+    .table-responsive td:last-child,
+    .auto-card td:last-child,
+    .content table tbody td:last-child {
+        border-bottom: 0 !important;
+        padding-top: 12px !important;
+    }
+
+    /* Le label est inséré par le JS via attribute data-label */
+    .table-responsive td::before,
+    .auto-card td::before,
+    .content table tbody td[data-label]::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #4b5563;
+        font-size: .82rem;
+        text-align: left;
+        margin-right: 12px;
+        flex-shrink: 0;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+
+    /* Tableaux sans data-label (fallback) : scroll horizontal */
+    .table-no-card {
+        display: block !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        white-space: nowrap !important;
+    }
+}
+
+
+/* =====================================================================
+ *  BOTTOM NAVIGATION (mobile only)
+ * ===================================================================== */
+.bottom-nav {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .bottom-nav {
+        display: flex !important;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border-top: 1px solid #e6e8ec;
+        z-index: 999;
+        height: 64px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,.06);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        text-decoration: none;
+        color: #6b7280;
+        font-size: .68rem;
+        padding: 6px 4px;
+        transition: color .15s, background .15s;
+        position: relative;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .bottom-nav-item .bn-icon {
+        font-size: 1.3rem;
+        line-height: 1;
+    }
+
+    .bottom-nav-item .bn-label {
+        font-size: .68rem;
+        font-weight: 500;
+        letter-spacing: .2px;
+    }
+
+    .bottom-nav-item:hover,
+    .bottom-nav-item:active {
+        color: #155059;
+        background: #f9fafb;
+    }
+
+    .bottom-nav-item.active {
+        color: #e0a82e;
+        font-weight: 600;
+    }
+
+    .bottom-nav-item.active::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 25%;
+        right: 25%;
+        height: 3px;
+        background: #e0a82e;
+        border-radius: 0 0 4px 4px;
+    }
+
+    .bottom-nav-item .bn-badge {
+        position: absolute;
+        top: 4px;
+        right: 25%;
+        background: #ef4444;
+        color: #fff;
+        font-size: .58rem;
+        padding: 1px 5px;
+        border-radius: 9px;
+        font-weight: 700;
+        min-width: 14px;
+        text-align: center;
+    }
+}
+
+
+/* =====================================================================
+ *  FLOATING ACTION BUTTON (FAB)
+ * ===================================================================== */
+.fab {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .fab {
+        display: flex !important;
+        position: fixed;
+        bottom: 80px;
+        right: 16px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #155059 0%, #22808f 100%);
+        color: #fff;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        font-weight: 300;
+        box-shadow: 0 4px 16px rgba(21,80,89,.4);
+        z-index: 998;
+        cursor: pointer;
+        border: 0;
+        text-decoration: none;
+        transition: transform .15s, box-shadow .15s;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .fab:hover, .fab:active {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(21,80,89,.5);
+        text-decoration: none;
+        color: #fff;
+    }
+
+    .fab.fab-gold {
+        background: linear-gradient(135deg, #e0a82e 0%, #f2c14e 100%);
+        box-shadow: 0 4px 16px rgba(224,168,46,.4);
+    }
+}
+
+
+/* =====================================================================
+ *  DASHBOARD MOBILE — KPIs, charts, sections
+ * ===================================================================== */
+@media (max-width: 640px) {
+    /* KPIs en 2 colonnes serrées */
+    .stats4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+    .stats4 > div {
+        padding: 12px !important;
+    }
+
+    /* Charts : hauteur limitée + responsive */
+    canvas, svg.recharts-surface {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    .recharts-wrapper, .recharts-responsive-container {
+        max-width: 100% !important;
+    }
+
+    /* Cards dashboard */
+    .dashboard-section {
+        margin-bottom: 16px;
+    }
+
+    /* Top collaborateurs : avatars en ligne */
+    .top-collaborateurs-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+
+/* =====================================================================
+ *  LISTES MOBILE — Recherche sticky, filtres collapse
+ * ===================================================================== */
+@media (max-width: 768px) {
+    /* Barre de recherche sticky en haut */
+    .list-search-bar {
+        position: sticky;
+        top: 0;
+        background: #f4f7f7;
+        padding: 12px 0;
+        z-index: 10;
+        margin: -12px -12px 12px -12px;
+        padding: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.04);
+    }
+    .list-search-bar input {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+    }
+
+    /* Filtres collapsibles */
+    .list-filters {
+        background: #fff;
+        border: 1px solid #e6e8ec;
+        border-radius: 8px;
+        margin-bottom: 12px;
+    }
+    .list-filters summary {
+        padding: 12px 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: .9rem;
+        color: #155059;
+    }
+    .list-filters[open] summary {
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .list-filters .filter-content {
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+    }
+}
+
+
+/* =====================================================================
+ *  DÉTAIL MOBILE — Sections collapsibles, action bar bottom
+ * ===================================================================== */
+@media (max-width: 640px) {
+    /* Sections détails en accordéon */
+    .detail-section {
+        background: #fff;
+        border: 1px solid #e6e8ec;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+    .detail-section > summary {
+        padding: 14px 16px;
+        font-weight: 600;
+        color: #155059;
+        font-size: .95rem;
+        cursor: pointer;
+        background: #f9fafb;
+    }
+    .detail-section[open] > summary {
+        border-bottom: 1px solid #e6e8ec;
+    }
+    .detail-section .section-content {
+        padding: 14px 16px;
+    }
+
+    /* Action bar fixe en bas (pour détails facture etc.) */
+    .detail-actions-bar {
+        position: fixed;
+        bottom: 64px; /* au-dessus du bottom-nav */
+        left: 0;
+        right: 0;
+        background: #fff;
+        border-top: 1px solid #e6e8ec;
+        padding: 10px 12px;
+        display: flex;
+        gap: 8px;
+        z-index: 997;
+        box-shadow: 0 -2px 8px rgba(0,0,0,.04);
+    }
+    .detail-actions-bar .btn {
+        flex: 1;
+        min-height: 44px;
+    }
+
+    /* Si detail-actions-bar présent, plus d'espace en bas */
+    body.has-detail-actions .content {
+        padding-bottom: 140px !important;
+    }
+}
+
+
+/* =====================================================================
+ *  DRILL-DOWN sidebar v2 mobile
+ * ===================================================================== */
+@media (max-width: 1024px) {
+    .sb-nav {
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .ng-head {
+        padding: 13px 18px 12px !important;
+    }
+    .ng-items .ni {
+        padding: 11px 18px 11px 36px !important;
+        font-size: .92rem !important;
+        min-height: 44px;
+    }
+    .user-dropdown {
+        position: fixed !important;
+        top: 60px !important;
+        right: 8px !important;
+        left: 8px !important;
+        min-width: auto !important;
+        max-height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+}
+
+
+/* =====================================================================
+ *  TOPBAR MOBILE
+ * ===================================================================== */
+@media (max-width: 640px) {
+    .topbar-right { gap: 4px !important; }
+    .topbar-right .desktop-only { display: none !important; }
+    .topbar .notif-badge { font-size: .65rem; padding: 2px 5px; }
+}
+
+
+/* =====================================================================
+ *  ACCESSIBILITY & POLISH
+ * ===================================================================== */
+@media (max-width: 1024px) {
+    .ni, .ng-head, .btn, .ud-item, .sidebar-toggle, .user-avatar-btn,
+    .bottom-nav-item, .fab {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        user-select: none;
+    }
+    html { scroll-behavior: smooth; }
+}
+
+@media (hover: none) {
+    .btn:hover, .ni:hover, .ud-item:hover {
+        background: inherit;
+    }
+}
+
+@media print {
+    .sidebar, .topbar, .sidebar-overlay, .sb-footer,
+    .bottom-nav, .fab, .detail-actions-bar {
+        display: none !important;
+    }
+    .main { margin-left: 0 !important; }
+    .content { padding: 0 !important; padding-bottom: 0 !important; }
+}
+
+
+/* =====================================================================
+ *  FORMS MOBILE
+ * ===================================================================== */
+@media (max-width: 640px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+
+/* =====================================================================
+ *  UTILITY CLASSES
+ * ===================================================================== */
+.show-mobile-only { display: none; }
+.show-tablet-up { display: none; }
+
+@media (max-width: 640px) {
+    .hide-mobile { display: none !important; }
+    .show-mobile-only { display: initial !important; }
+}
+@media (max-width: 1024px) {
+    .hide-tablet { display: none !important; }
+}
+@media (min-width: 1025px) {
+    .show-tablet-up { display: initial !important; }
+}
+
+
+/* =====================================================================
+ *  DASHBOARD CARTES SPÉCIFIQUES (KPIs avec border-left)
+ * ===================================================================== */
+@media (max-width: 640px) {
+    /* Si les KPIs ont la classe .kpi-card */
+    .kpi-card {
+        padding: 14px 16px !important;
+        margin-bottom: 10px;
+    }
+    .kpi-card .kpi-value {
+        font-size: 1.8rem !important;
+        font-weight: 700;
+    }
+    .kpi-card .kpi-label {
+        font-size: .8rem !important;
+    }
+}
+
+
+/* =====================================================================
+ *  PIPELINE / KANBAN (CRM, factures pipeline)
+ * ===================================================================== */
+@media (max-width: 768px) {
+    .pipeline-stages, .kanban-board {
+        flex-direction: row !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+        gap: 12px;
+        padding-bottom: 8px;
+    }
+    .pipeline-col, .kanban-column {
+        flex: 0 0 280px !important;
+        min-width: 280px !important;
+        scroll-snap-align: start;
+    }
+}
+
+
+/* =====================================================================
+ *  CALENDRIER mobile
+ * ===================================================================== */
+@media (max-width: 640px) {
+    .cal-grid {
+        font-size: .65rem !important;
+    }
+    .cal-day {
+        min-height: 40px !important;
+        padding: 2px !important;
+    }
+    .cal-events {
+        font-size: .6rem !important;
+    }
+}
+
+
+/* =====================================================================
+ *  TIMESHEETS mobile - jour par jour
+ * ===================================================================== */
+@media (max-width: 640px) {
+    .timesheet-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .timesheet-day {
+        background: #fff;
+        border: 1px solid #e6e8ec;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 10px;
+    }
+}
